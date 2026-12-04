@@ -101,7 +101,7 @@
         {% for photo in profile.photos %}
           <div class="relative w-28 h-28 rounded-lg overflow-hidden border-2
                       {% if photo.is_profile %}border-matcha-500 ring-2 ring-matcha-300{% else %}border-gray-200{% endif %}">
-            <img src="{{ url_for('profile.serve_upload', user_id=profile.user_id, filename=photo.filename) }}"
+            <img src="{{ url_for('profile.serve_photo', user_id=profile.user_id, filename=photo.filename) }}"
                  alt="Photo" class="w-full h-full object-cover">
             {% if photo.is_profile %}
               <span class="absolute bottom-0 inset-x-0 bg-matcha-600 text-white text-xs text-center py-0.5">Profile</span>
