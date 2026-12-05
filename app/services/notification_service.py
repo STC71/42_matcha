@@ -42,8 +42,16 @@ def get_notifications(user_id: int):
     return notification_repo.get_notifications(user_id)
 
 
+def get_notification(user_id: int, notification_id: int):
+    return notification_repo.get_notification(user_id, notification_id)
+
+
 def get_unread_count(user_id: int):
     return notification_repo.get_unread_count(user_id)
+
+
+def mark_read(user_id: int, notification_id: int) -> bool:
+    return notification_repo.mark_read(user_id, notification_id)
 
 
 def mark_all_read(user_id: int):

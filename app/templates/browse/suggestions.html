@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Suggestions — Matcha{% endblock %}
+{% block title %}{{ _('Suggestions') }} — Matcha{% endblock %}
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-12">
   <div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">Suggestions</h1>
+    <h1 class="text-3xl font-bold text-gray-900">{{ _('Suggestions') }}</h1>
     <p class="mt-2 text-gray-600">
-      Profiles are ordered by local area, proximity, shared interests and fame rating.
-      Only complete, active profiles with a profile photo are shown.
+      {{ _('Profiles are ordered by local area, proximity, shared interests and fame rating.') }}
+      {{ _('Only complete, active profiles with a profile photo are shown.') }}
     </p>
   </div>
   {% include "browse/_filters.html" %}

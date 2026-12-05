@@ -76,6 +76,21 @@ if (callPanel && callStatus && startAudioCall && startVideoCall && acceptCall
         });
     }
 
+    function mediaErrorMessage(error, mode) {
+        if (error.name === 'NotFoundError') {
+            return mode === 'video'
+                ? 'No camera or microphone was found. Try an audio call if a microphone is available.'
+                : 'No microphone was found.';
+        }
+        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+            return 'Camera or microphone permission was denied. Allow access in your browser and try again.';
+        }
+        if (error.name === 'NotReadableError') {
+            return 'The camera or microphone is unavailable or already in use.';
+        }
+        return error.message || 'Could not start the call.';
+    }
+
     function createPeerConnection(mode) {
         peerConnection = new RTCPeerConnection({
             iceServers: window.matchaRtcIceServers,
@@ -147,7 +162,7 @@ if (callPanel && callStatus && startAudioCall && startVideoCall && acceptCall
             callStatus.textContent = `Calling with ${mode}…`;
         } catch (error) {
             stopCall();
-            callStatus.textContent = error.message || 'Could not start the call.';
+            callStatus.textContent = mediaErrorMessage(error, mode);
         }
     }
 
@@ -175,7 +190,7 @@ if (callPanel && callStatus && startAudioCall && startVideoCall && acceptCall
             callStatus.textContent = 'Connecting call…';
         } catch (error) {
             stopCall(true);
-            callStatus.textContent = error.message || 'Could not accept the call.';
+            callStatus.textContent = mediaErrorMessage(error, offer.media);
         }
     }
 

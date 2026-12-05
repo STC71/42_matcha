@@ -1,47 +1,47 @@
 {% extends "base.html" %}
-{% block title %}Propose a Date — Matcha{% endblock %}
+{% block title %}{{ _('Propose a date') }} — Matcha{% endblock %}
 {% block content %}
 <div class="max-w-2xl mx-auto px-4 py-10">
   <a href="{{ url_for('chat.inbox') }}" class="text-sm font-medium text-matcha-700 hover:underline">
-    ← Back to messages
+    {{ _('← Back to messages') }}
   </a>
   <h1 class="mt-5 text-2xl font-bold text-gray-900">
-    Propose a date with {{ match.first_name }}
+    {{ _('Propose a date with') }} {{ match.first_name }}
   </h1>
   <p class="mt-2 text-sm text-gray-600">
-    Times use {{ timezone_name }}. The proposal is visible only to you and your match.
+    {{ _('Times use') }} {{ timezone_name }}. {{ _('The proposal is visible only to you and your match.') }}
   </p>
 
   <form method="POST" class="mt-6 space-y-5 rounded-xl bg-white p-6 shadow">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div>
-      <label for="date-title" class="block text-sm font-medium text-gray-700">Plan *</label>
+      <label for="date-title" class="block text-sm font-medium text-gray-700">{{ _('Plan *') }}</label>
       <input id="date-title" name="title" required maxlength="200"
              class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-             placeholder="Coffee at the market">
+             placeholder="{{ _('Coffee at the market') }}">
     </div>
     <div>
-      <label for="date-time" class="block text-sm font-medium text-gray-700">Date and time *</label>
+      <label for="date-time" class="block text-sm font-medium text-gray-700">{{ _('Date and time *') }}</label>
       <input id="date-time" type="datetime-local" name="scheduled_at" required
              min="{{ min_scheduled_at }}"
              class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
     </div>
     <div>
-      <label for="date-location" class="block text-sm font-medium text-gray-700">Location</label>
+      <label for="date-location" class="block text-sm font-medium text-gray-700">{{ _('Location') }}</label>
       <input id="date-location" name="location" maxlength="255"
              class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-             placeholder="A public place in your city">
+             placeholder="{{ _('A public place in your city') }}">
     </div>
     <div>
-      <label for="date-description" class="block text-sm font-medium text-gray-700">Details</label>
+      <label for="date-description" class="block text-sm font-medium text-gray-700">{{ _('Details') }}</label>
       <textarea id="date-description" name="description" rows="4" maxlength="2000"
                 class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
-                placeholder="Add any useful details"></textarea>
+                placeholder="{{ _('Add any useful details') }}"></textarea>
     </div>
     <div class="flex justify-end">
       <button type="submit"
               class="rounded-md bg-matcha-600 px-5 py-2.5 font-medium text-white hover:bg-matcha-700">
-        Send proposal
+        {{ _('Send proposal') }}
       </button>
     </div>
   </form>

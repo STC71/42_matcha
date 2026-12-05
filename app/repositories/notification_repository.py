@@ -37,6 +37,18 @@ def get_notifications(user_id: int, limit: int = 50):
     )
 
 
+def get_notification(user_id: int, notification_id: int):
+    return execute(
+        """
+        SELECT id, type, entity_id
+        FROM notifications
+        WHERE user_id = %s AND id = %s
+        """,
+        (user_id, notification_id),
+        fetchone=True,
+    )
+
+
 def get_unread_count(user_id: int) -> int:
     row = execute(
         "SELECT COUNT(*) AS count FROM notifications WHERE user_id = %s AND is_read = FALSE",
@@ -44,6 +56,20 @@ def get_unread_count(user_id: int) -> int:
         fetchone=True,
     )
     return row["count"] if row else 0
+
+
+def mark_read(user_id: int, notification_id: int) -> bool:
+    row = execute(
+        """
+        UPDATE notifications
+        SET is_read = TRUE
+        WHERE user_id = %s AND id = %s AND is_read = FALSE
+        RETURNING id
+        """,
+        (user_id, notification_id),
+        fetchone=True,
+    )
+    return row is not None
 
 
 def mark_all_read(user_id: int) -> int:

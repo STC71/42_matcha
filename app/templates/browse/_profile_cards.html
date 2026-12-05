@@ -4,7 +4,7 @@
       <article class="overflow-hidden rounded-xl bg-white shadow">
         <img
           src="{{ url_for('profile.serve_photo', user_id=profile.user_id, filename=profile.profile_photo) }}"
-          alt="{{ profile.first_name }}'s profile"
+          alt="{{ _('Profile photo') }}: {{ profile.first_name }}"
           class="h-72 w-full object-cover"
         >
         <div class="space-y-4 p-5">
@@ -20,23 +20,23 @@
                 </a>
               </p>
               {% if profile.age is not none %}
-                <p class="text-sm text-gray-600">{{ profile.age }} years old</p>
+                <p class="text-sm text-gray-600">{{ profile.age }} {{ _('years old') }}</p>
               {% endif %}
             </div>
             <span class="rounded-full bg-matcha-50 px-3 py-1 text-sm font-medium text-matcha-800">
-              Fame {{ profile.fame_rating }}
+              {{ _('Fame') }} {{ profile.fame_rating }}
             </span>
           </div>
 
           <p class="text-sm text-gray-600">
-            {{ profile.city or 'Location not available' }}
+            {{ profile.city or _('Location not available') }}
             {% if profile.area_match_rank == 2 %}
-              · Same neighborhood
+              · {{ _('Same neighborhood') }}
             {% elif profile.area_match_rank == 1 %}
-              · Same city
+              · {{ _('Same city') }}
             {% endif %}
             {% if profile.distance_km is not none %}
-              · {{ profile.distance_km|round|int }} km away
+              · {{ profile.distance_km|round|int }} {{ _('km away') }}
             {% endif %}
           </p>
 
@@ -47,7 +47,7 @@
           {% if profile.shared_tags %}
             <div>
               <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                {{ profile.shared_tag_count }} shared interest{% if profile.shared_tag_count != 1 %}s{% endif %}
+                {{ profile.shared_tag_count }} {{ _('shared interests') }}
               </p>
               <div class="flex flex-wrap gap-2">
                 {% for tag in profile.shared_tags %}
@@ -56,14 +56,14 @@
               </div>
             </div>
           {% else %}
-            <p class="text-sm text-gray-500">No shared interests yet</p>
+            <p class="text-sm text-gray-500">{{ _('No shared interests yet') }}</p>
           {% endif %}
 
           <form method="POST" action="{{ url_for('browse.like', user_id=profile.user_id) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit"
                     class="w-full rounded-md bg-matcha-600 px-4 py-2.5 font-medium text-white hover:bg-matcha-700 focus:outline-none focus:ring-2 focus:ring-matcha-500 focus:ring-offset-2">
-              Like 😍
+              {{ _('Like 😍') }}
             </button>
           </form>
         </div>
@@ -72,7 +72,7 @@
   </div>
 {% else %}
   <div class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
-    <p class="text-lg font-medium text-gray-800">No profiles match these filters</p>
-    <p class="mt-2 text-gray-600">Try adjusting your age, location, fame or interests.</p>
+    <p class="text-lg font-medium text-gray-800">{{ _('No profiles match these filters') }}</p>
+    <p class="mt-2 text-gray-600">{{ _('Try adjusting your age, location, fame or interests.') }}</p>
   </div>
 {% endif %}

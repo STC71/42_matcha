@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Search — Matcha{% endblock %}
+{% block title %}{{ _('Search') }} — Matcha{% endblock %}
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-12">
   <div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">Search profiles</h1>
+    <h1 class="text-3xl font-bold text-gray-900">{{ _('Search profiles') }}</h1>
     <p class="mt-2 text-gray-600">
-      Filter compatible profiles by age, location, fame rating and interests.
+      {{ _('Filter compatible profiles by age, location, fame rating and interests.') }}
     </p>
   </div>
   {% include "browse/_filters.html" %}

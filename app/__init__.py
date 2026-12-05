@@ -14,6 +14,7 @@ import os
 from flask import Flask
 from app.config import config_by_name
 from app.extensions import socketio, mail, csrf
+from app.i18n import LANGUAGES, current_direction, current_language, translate
 
 
 def create_app(config_name=None):
@@ -32,6 +33,7 @@ def create_app(config_name=None):
 
     # Cargamos la configuración según el entorno
     app.config.from_object(config_by_name.get(config_name, config_by_name["development"]))
+    app.jinja_env.globals["_"] = translate
 
     # Aseguramos que exista la carpeta de uploads
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
@@ -82,7 +84,15 @@ def create_app(config_name=None):
                 "username": session.get("username", "User"),
                 "first_name": session.get("first_name", ""),
             }
-        return dict(current_user=user)
+        return dict(
+            current_user=user,
+            current_language=current_language(),
+            current_direction=current_direction(),
+            language_options=[
+                {"code": code, **details}
+                for code, details in LANGUAGES.items()
+            ],
+        )
 
     return app
 

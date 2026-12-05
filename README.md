@@ -61,6 +61,8 @@ Interés recíproco → match → chat
 - Mapa interactivo de perfiles compatibles; compartir ubicación es opcional y las coordenadas se redondean antes de mostrarse.
 - Llamadas de audio/vídeo WebRTC entre matches, con señalización Socket.IO y permiso de cámara/micrófono solicitado por el navegador.
 - Inicio de sesión y vinculación de cuentas con 42 Intra OAuth 2.0.
+- Navegación agrupada, acceso directo desde las notificaciones de mensajes y selector de diez idiomas con traducciones iniciales de la interfaz; el árabe activa la dirección RTL.
+- Favicon 🍵 en formato SVG para identificar la aplicación en la pestaña del navegador.
 
 Las citas se proponen desde una conversación entre matches. La otra persona puede aceptar o rechazar; cualquiera de las dos puede cancelar una propuesta o cita aceptada. Las horas se interpretan en `APP_TIMEZONE` (por defecto `Europe/Madrid`) y el servidor rechaza fechas pasadas y horas locales inexistentes por cambios de reloj.
 

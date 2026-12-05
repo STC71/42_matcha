@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Upcoming Dates — Matcha{% endblock %}
+{% block title %}{{ _('Upcoming dates') }} — Matcha{% endblock %}
 {% block content %}
 <div class="max-w-4xl mx-auto px-4 py-10">
-  <h1 class="text-2xl font-bold text-gray-900">Upcoming dates</h1>
-  <p class="mt-2 text-gray-600">Proposals and confirmed plans with your matches.</p>
+  <h1 class="text-2xl font-bold text-gray-900">{{ _('Upcoming dates') }}</h1>
+  <p class="mt-2 text-gray-600">{{ _('Proposals and confirmed plans with your matches.') }}</p>
 
   {% if dates %}
     <ul class="mt-6 space-y-4">
@@ -16,7 +16,7 @@
               </p>
               <h2 class="mt-1 text-xl font-semibold text-gray-900">{{ date.title }}</h2>
               <p class="mt-1 text-sm text-gray-600">
-                With {{ date.other_first_name }} (@{{ date.other_username }})
+                {{ _('With') }} {{ date.other_first_name }} (@{{ date.other_username }})
               </p>
             </div>
             <time class="text-sm font-medium text-gray-700"
@@ -37,20 +37,20 @@
             {% if date.conversation_id %}
               <a href="{{ url_for('chat.conversation', conversation_id=date.conversation_id) }}"
                  class="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50">
-                Open chat
+                {{ _('Open chat') }}
               </a>
             {% endif %}
             {% if date.status == 'proposed' and date.proposed_by != current_user.id %}
               <form method="POST" action="{{ url_for('dates.update', date_id=date.id, action='accept') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="rounded-md bg-matcha-600 px-3 py-2 text-sm font-medium text-white hover:bg-matcha-700">
-                  Accept
+                  {{ _('Accept') }}
                 </button>
               </form>
               <form method="POST" action="{{ url_for('dates.update', date_id=date.id, action='decline') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50">
-                  Decline
+                  {{ _('Decline') }}
                 </button>
               </form>
             {% endif %}
@@ -58,7 +58,7 @@
               <form method="POST" action="{{ url_for('dates.update', date_id=date.id, action='cancel') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
-                  Cancel
+                  {{ _('Cancel') }}
                 </button>
               </form>
             {% endif %}
@@ -68,11 +68,11 @@
     </ul>
   {% else %}
     <div class="mt-6 rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
-      <p class="font-medium text-gray-800">No upcoming dates</p>
-      <p class="mt-2 text-sm text-gray-600">You can propose a plan from any active match conversation.</p>
+      <p class="font-medium text-gray-800">{{ _('No upcoming dates') }}</p>
+      <p class="mt-2 text-sm text-gray-600">{{ _('You can propose a plan from any active match conversation.') }}</p>
       <a href="{{ url_for('chat.inbox') }}"
          class="mt-4 inline-block rounded-md bg-matcha-600 px-4 py-2 text-sm font-medium text-white hover:bg-matcha-700">
-        View matches
+        {{ _('View matches') }}
       </a>
     </div>
   {% endif %}

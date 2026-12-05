@@ -1,18 +1,18 @@
 {% if previous_url or next_url %}
-  <nav class="mt-8 flex items-center justify-between" aria-label="Profile result pages">
+  <nav class="mt-8 flex items-center justify-between" aria-label="{{ _('Profile result pages') }}">
     {% if previous_url %}
       <a href="{{ previous_url }}"
          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">
-        Previous
+        {{ _('Previous') }}
       </a>
     {% else %}
       <span></span>
     {% endif %}
-    <span class="text-sm text-gray-600">Page {{ page }}</span>
+    <span class="text-sm text-gray-600">{{ _('Page') }} {{ page }}</span>
     {% if next_url %}
       <a href="{{ next_url }}"
          class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white">
-        Next
+        {{ _('Next') }}
       </a>
     {% endif %}
   </nav>

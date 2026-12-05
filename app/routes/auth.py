@@ -27,7 +27,10 @@ OAUTH_STATE_TTL_SECONDS = 600
 
 
 def _set_user_session(user):
+    language = session.get("language")
     session.clear()
+    if language:
+        session["language"] = language
     session.permanent = True
     session["user_id"] = user["id"]
     session["username"] = user["username"]
@@ -161,7 +164,10 @@ def logout():
     user_id = session.get("user_id")
     if user_id:
         user_repo.set_offline(user_id)
+    language = session.get("language")
     session.clear()
+    if language:
+        session["language"] = language
     flash("You have been logged out.", "success")
     return redirect(url_for("main.index"))
 

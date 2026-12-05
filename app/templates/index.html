@@ -4,7 +4,7 @@
         extends sirve para heredar de otra plantilla, en este caso base.html, que contiene la estructura básica de la página.
         Los %% indican bloques de código que jinja2 debe procesar. En este caso, se procesa base.html y se reemplazan 
         los bloques title y content con el contenido definido en esta plantilla.  -->
-{% block title %}Matcha — Find your match{% endblock %}
+{% block title %}Matcha — {{ _('Find your match') }}{% endblock %}
 <!--    block title sirve para definir el título de la página, que se mostrará en la pestaña del navegador. 
         En este caso, el título es "Matcha — Find your match".  
         Se trata de una instrucción de jinja2 que indica que el contenido del bloque title será reemplazado por el contenido 
@@ -18,21 +18,21 @@
         definido en esta plantilla, en concreto, el div con los elementos mencionados.  -->
 <div class="mx-auto max-w-7xl px-6 py-24 text-center">
     <span class="rounded-full bg-matcha-500/10 px-3 py-1 text-sm font-semibold text-matcha-600">
-        🍵 Because love, too, can be industrialized
+        {{ _('🍵 Because love, too, can be industrialized') }}
     </span>
     <h1 class="mt-8 text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
-        Find meaningful connections
+        {{ _('Find meaningful connections') }}
     </h1>
     <p class="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
-        Matcha helps you discover people who share your interests, values and location.
+        {{ _('Matcha helps you discover people who share your interests, values and location.') }}
     </p>
     <div class="mt-10 flex items-center justify-center gap-x-6">
         <a href="{{ url_for('auth.register') }}"
            class="rounded-md bg-matcha-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-matcha-500">
-            Create account
+            {{ _('Create account') }}
         </a>
         <a href="{{ url_for('auth.login') }}" class="text-sm font-semibold text-gray-900">
-            Log in →
+            {{ _('Log in') }} →
         </a>
     </div>
 </div>

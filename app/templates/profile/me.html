@@ -1,37 +1,37 @@
 {% extends "base.html" %}
-{% block title %}My Profile — Matcha{% endblock %}
+{% block title %}{{ _('My Profile') }} — Matcha{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto px-4 py-10">
   <div class="flex items-center justify-between mb-8">
-    <h1 class="text-2xl font-bold text-gray-900">My Profile</h1>
+    <h1 class="text-2xl font-bold text-gray-900">{{ _('My Profile') }}</h1>
     {% if profile.is_complete %}
-      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">✓ Complete</span>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">✓ {{ _('Complete') }}</span>
     {% else %}
-      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">Incomplete</span>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">{{ _('Incomplete') }}</span>
     {% endif %}
   </div>
 
   <form method="POST" class="space-y-6 bg-white shadow rounded-lg p-6 mb-8">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="save_account">
-    <h2 class="text-lg font-semibold">Account details</h2>
+    <h2 class="text-lg font-semibold">{{ _('Account details') }}</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label for="account-first-name" class="block text-sm font-medium text-gray-700">First name</label>
+        <label for="account-first-name" class="block text-sm font-medium text-gray-700">{{ _('First name') }}</label>
         <input id="account-first-name" name="first_name" required maxlength="100"
                value="{{ profile.first_name }}"
                class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
       </div>
       <div>
-        <label for="account-last-name" class="block text-sm font-medium text-gray-700">Last name</label>
+        <label for="account-last-name" class="block text-sm font-medium text-gray-700">{{ _('Last name') }}</label>
         <input id="account-last-name" name="last_name" required maxlength="100"
                value="{{ profile.last_name }}"
                class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
       </div>
     </div>
     <div>
-      <label for="account-email" class="block text-sm font-medium text-gray-700">Email</label>
+      <label for="account-email" class="block text-sm font-medium text-gray-700">{{ _('Email') }}</label>
       <input id="account-email" name="email" type="email" required maxlength="255"
              value="{{ profile.email }}"
              class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
@@ -39,14 +39,14 @@
     <div class="flex justify-end">
       <button type="submit"
               class="rounded-md bg-matcha-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-matcha-700">
-        Save account details
+        {{ _('Save account details') }}
       </button>
     </div>
   </form>
   <div class="mb-8 flex justify-end">
     <a href="{{ url_for('auth.oauth42_start') }}"
        class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-      Connect 42 Intra
+      {{ _('Connect 42 Intra') }}
     </a>
   </div>
 
@@ -57,63 +57,63 @@
 
     <div>
       <div>
-        <label class="block text-sm font-medium text-gray-500">Username</label>
+        <label class="block text-sm font-medium text-gray-500">{{ _('Username') }}</label>
         <p class="mt-1 text-lg font-medium">{{ profile.username }}</p>
       </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Gender *</label>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Gender *') }}</label>
         <select name="gender" class="w-full rounded-md border border-gray-300 px-3 py-2">
-          <option value="">— Select —</option>
-          <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Male</option>
-          <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Female</option>
-          <option value="non-binary" {% if profile.gender == 'non-binary' %}selected{% endif %}>Non-binary</option>
-          <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>Other</option>
+          <option value="">— {{ _('Select') }} —</option>
+          <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>{{ _('Male') }}</option>
+          <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>{{ _('Female') }}</option>
+          <option value="non-binary" {% if profile.gender == 'non-binary' %}selected{% endif %}>{{ _('Non-binary') }}</option>
+          <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>{{ _('Other') }}</option>
         </select>
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Sexual orientation *</label>
+        <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Sexual orientation *') }}</label>
         <select name="sexual_orientation" class="w-full rounded-md border border-gray-300 px-3 py-2">
-          <option value="bisexual" {% if profile.sexual_orientation == 'bisexual' %}selected{% endif %}>Bisexual</option>
-          <option value="heterosexual" {% if profile.sexual_orientation == 'heterosexual' %}selected{% endif %}>Heterosexual</option>
-          <option value="homosexual" {% if profile.sexual_orientation == 'homosexual' %}selected{% endif %}>Homosexual</option>
-          <option value="other" {% if profile.sexual_orientation == 'other' %}selected{% endif %}>Other</option>
+          <option value="bisexual" {% if profile.sexual_orientation == 'bisexual' %}selected{% endif %}>{{ _('Bisexual') }}</option>
+          <option value="heterosexual" {% if profile.sexual_orientation == 'heterosexual' %}selected{% endif %}>{{ _('Heterosexual') }}</option>
+          <option value="homosexual" {% if profile.sexual_orientation == 'homosexual' %}selected{% endif %}>{{ _('Homosexual') }}</option>
+          <option value="other" {% if profile.sexual_orientation == 'other' %}selected{% endif %}>{{ _('Other') }}</option>
         </select>
       </div>
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Biography *</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Biography *') }}</label>
       <textarea name="biography" rows="4" maxlength="500"
                 class="w-full rounded-md border border-gray-300 px-3 py-2"
-                placeholder="Tell others about yourself (min. 10 characters)...">{{ profile.biography or '' }}</textarea>
+                placeholder="{{ _('Tell others about yourself (min. 10 characters)...') }}">{{ profile.biography or '' }}</textarea>
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Birth date</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Birth date') }}</label>
       <input type="date" name="birth_date" value="{{ profile.birth_date or '' }}"
              class="rounded-md border border-gray-300 px-3 py-2">
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label for="profile-city" class="block text-sm font-medium text-gray-700 mb-1">City</label>
+        <label for="profile-city" class="block text-sm font-medium text-gray-700 mb-1">{{ _('City') }}</label>
         <input id="profile-city" type="text" name="city" maxlength="120" value="{{ profile.city or '' }}"
-               class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="e.g. Málaga">
+               class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="{{ _('e.g. Málaga') }}">
       </div>
       <div>
-        <label for="profile-neighborhood" class="block text-sm font-medium text-gray-700 mb-1">Neighborhood</label>
+        <label for="profile-neighborhood" class="block text-sm font-medium text-gray-700 mb-1">{{ _('Neighborhood') }}</label>
         <input id="profile-neighborhood" type="text" name="neighborhood" maxlength="120" value="{{ profile.neighborhood or '' }}"
-               class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="e.g. Centro">
+               class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="{{ _('e.g. Centro') }}">
       </div>
     </div>
 
     <div class="rounded-lg border border-gray-200 p-4">
-      <p class="text-sm font-medium text-gray-800">Location for matching</p>
+      <p class="text-sm font-medium text-gray-800">{{ _('Location for matching') }}</p>
       <p class="mt-1 text-sm text-gray-600">
-        Your location is only requested when you choose GPS. You can instead enter a city or neighborhood above.
+        {{ _('Your location is only requested when you choose GPS. You can instead enter a city or neighborhood above.') }}
       </p>
       <input type="hidden" name="latitude" id="profile-latitude"
              value="{{ profile.latitude if profile.latitude is not none else '' }}">
@@ -124,20 +124,20 @@
       <div class="mt-3 flex flex-wrap gap-3">
         <button type="button" id="use-gps-location"
                 class="rounded-md border border-matcha-600 px-4 py-2 text-sm font-medium text-matcha-700 hover:bg-matcha-50">
-          Use my current location
+          {{ _('Use my current location') }}
         </button>
         <button type="button" id="use-manual-location"
                 class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
-          Use manual location
+          {{ _('Use manual location') }}
         </button>
       </div>
       <p id="location-status" class="mt-2 text-sm text-gray-600" role="status" aria-live="polite">
         {% if profile.location_source == 'gps' and profile.latitude is not none %}
-          Saved GPS location. Save the profile to apply any changes.
+          {{ _('Saved GPS location. Save the profile to apply any changes.') }}
         {% elif profile.city or profile.neighborhood %}
-          Manual location saved.
+          {{ _('Manual location saved.') }}
         {% else %}
-          Add a city or neighborhood, or choose GPS, to use matching.
+          {{ _('Add a city or neighborhood, or choose GPS, to use matching.') }}
         {% endif %}
       </p>
       <label class="mt-4 flex items-start gap-3 text-sm text-gray-700">
@@ -146,31 +146,31 @@
                {% if profile.show_on_map %}checked{% endif %}
                {% if profile.location_source != 'gps' or profile.latitude is none %}disabled{% endif %}>
         <span>
-          Show my approximate location to compatible users on the map.
-          Coordinates are rounded to roughly 1 km; this is separate from using GPS for matching.
+          {{ _('Show my approximate location to compatible users on the map.') }}
+          {{ _('Coordinates are rounded to roughly 1 km; this is separate from using GPS for matching.') }}
         </span>
       </label>
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Interests / Tags</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">{{ _('Interests / Tags') }}</label>
       <input type="text" name="tags" value="{{ tags_str }}"
              class="w-full rounded-md border border-gray-300 px-3 py-2"
-             placeholder="music, hiking, cooking, travel">
-      <p class="mt-1 text-xs text-gray-500">Separate tags with commas</p>
+             placeholder="{{ _('music, hiking, cooking, travel') }}">
+      <p class="mt-1 text-xs text-gray-500">{{ _('Separate tags with commas') }}</p>
     </div>
 
     <div class="flex justify-end pt-4 border-t">
       <button type="submit"
               class="px-6 py-2.5 rounded-md text-sm font-medium text-white bg-matcha-600 hover:bg-matcha-700">
-        Save profile
+        {{ _('Save profile') }}
       </button>
     </div>
   </form>
 
   <!-- Gestión de fotos -->
   <div class="bg-white shadow rounded-lg p-6">
-    <h2 class="text-lg font-semibold mb-4">Photos (max 5)</h2>
+    <h2 class="text-lg font-semibold mb-4">{{ _('Photos (max 5)') }}</h2>
 
     {% if profile.photos %}
       <div class="flex flex-wrap gap-4 mb-6">
@@ -178,9 +178,9 @@
           <div class="relative w-28 h-28 rounded-lg overflow-hidden border-2
                       {% if photo.is_profile %}border-matcha-500 ring-2 ring-matcha-300{% else %}border-gray-200{% endif %}">
             <img src="{{ url_for('profile.serve_photo', user_id=profile.user_id, filename=photo.filename) }}"
-                 alt="Photo" class="w-full h-full object-cover">
+                 alt="{{ _('Photo') }}" class="w-full h-full object-cover">
             {% if photo.is_profile %}
-              <span class="absolute bottom-0 inset-x-0 bg-matcha-600 text-white text-xs text-center py-0.5">Profile</span>
+              <span class="absolute bottom-0 inset-x-0 bg-matcha-600 text-white text-xs text-center py-0.5">{{ _('Profile') }}</span>
             {% endif %}
             <div class="absolute top-1 right-1 flex gap-1">
               {% if not photo.is_profile %}
@@ -188,15 +188,15 @@
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="action" value="set_profile_photo">
                   <input type="hidden" name="photo_id" value="{{ photo.id }}">
-                  <button type="submit" title="Set as profile"
+                  <button type="submit" title="{{ _('Set as profile') }}"
                           class="bg-white/90 hover:bg-white rounded-full p-1 text-xs shadow">⭐</button>
                 </form>
               {% endif %}
-              <form method="POST" class="inline" onsubmit="return confirm('Delete this photo?')">
+              <form method="POST" class="inline" onsubmit="return confirm('{{ _('Delete this photo?') }}')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="action" value="delete_photo">
                 <input type="hidden" name="photo_id" value="{{ photo.id }}">
-                <button type="submit" title="Delete"
+                <button type="submit" title="{{ _('Delete') }}"
                         class="bg-white/90 hover:bg-red-100 rounded-full p-1 text-xs shadow">🗑️</button>
               </form>
             </div>
@@ -204,7 +204,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <p class="text-sm text-gray-500 mb-4">No photos yet. Upload at least one to complete your profile.</p>
+      <p class="text-sm text-gray-500 mb-4">{{ _('No photos yet. Upload at least one to complete your profile.') }}</p>
     {% endif %}
 
     {% if profile.photos|length < 5 %}
@@ -215,8 +215,8 @@
              aria-describedby="photo-upload-status"
              class="rounded-lg border-2 border-dashed border-gray-300 p-6 text-center hover:border-matcha-500">
           <label for="profile-photo-input" class="cursor-pointer">
-            <span class="block font-medium text-gray-800">Choose a photo or drop it here</span>
-            <span class="mt-1 block text-sm text-gray-500">PNG, JPG, GIF or WEBP · maximum 16 MB</span>
+            <span class="block font-medium text-gray-800">{{ _('Choose a photo or drop it here') }}</span>
+            <span class="mt-1 block text-sm text-gray-500">{{ _('PNG, JPG, GIF or WEBP · maximum 16 MB') }}</span>
           </label>
           <input id="profile-photo-input" type="file" name="photo"
                  accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" required
@@ -224,24 +224,24 @@
         </div>
         <p id="photo-upload-status" class="text-sm text-gray-600" role="status" aria-live="polite"></p>
         <div id="photo-editor" class="hidden items-center gap-4">
-          <img id="photo-preview" alt="Preview of the selected photo"
+          <img id="photo-preview" alt="{{ _('Preview of the selected photo') }}"
                class="h-24 w-24 rounded-lg object-cover">
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="rotate-photo"
                     class="rounded-md border border-gray-300 px-3 py-2 text-sm hover:bg-gray-50">
-              Rotate 90°
+              {{ _('Rotate 90°') }}
             </button>
-            <label for="photo-filter" class="sr-only">Photo filter</label>
+            <label for="photo-filter" class="sr-only">{{ _('Photo filter') }}</label>
             <select id="photo-filter" class="rounded-md border border-gray-300 px-3 py-2 text-sm">
-              <option value="none">Original</option>
-              <option value="grayscale(1)">Black and white</option>
-              <option value="sepia(0.75)">Sepia</option>
+              <option value="none">{{ _('Original') }}</option>
+              <option value="grayscale(1)">{{ _('Black and white') }}</option>
+              <option value="sepia(0.75)">{{ _('Sepia') }}</option>
             </select>
           </div>
         </div>
         <button id="upload-photo-button" type="submit"
                 class="rounded-md bg-matcha-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-matcha-700">
-          Upload
+          {{ _('Upload') }}
         </button>
       </form>
     {% endif %}
