@@ -8,6 +8,7 @@ class TemplateSyntaxTests(unittest.TestCase):
         environment = Environment(loader=FileSystemLoader("app/templates"))
 
         for template in (
+            "auth/login.html",
             "profile/me.html",
             "profile/view.html",
             "profile/blocked.html",
@@ -15,6 +16,7 @@ class TemplateSyntaxTests(unittest.TestCase):
             "browse/suggestions.html",
             "browse/search.html",
             "browse/likes.html",
+            "browse/map.html",
             "notifications/inbox.html",
             "chat/inbox.html",
             "chat/conversation.html",

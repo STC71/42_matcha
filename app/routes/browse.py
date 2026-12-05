@@ -4,6 +4,7 @@ from flask import (
 from app.utils.decorators import login_required
 from app.services.matching_service import (
     get_suggestions,
+    get_map_suggestions,
     get_like_lists,
     like_user,
     unlike_user,
@@ -108,4 +109,35 @@ def search():
     return render_template(
         "browse/search.html",
         **_browse_context("browse.search"),
+    )
+
+
+@browse_bp.route("/map")
+@login_required
+def map_view():
+    if not has_matching_location(session["user_id"]):
+        flash("Add a city or neighborhood, or use GPS, to view the map.", "error")
+        return redirect(url_for("profile.me"))
+
+    try:
+        results = get_map_suggestions(session["user_id"], request.args)
+    except SearchValidationError as error:
+        abort(400, description=error.message)
+
+    map_points = [
+        {
+            "first_name": profile["first_name"],
+            "city": profile["city"] or "",
+            "latitude": profile["map_latitude"],
+            "longitude": profile["map_longitude"],
+            "profile_url": url_for(
+                "profile.view", user_id=profile["user_id"]
+            ),
+        }
+        for profile in results["profiles"]
+    ]
+    return render_template(
+        "browse/map.html",
+        map_points=map_points,
+        truncated=results["truncated"],
     )

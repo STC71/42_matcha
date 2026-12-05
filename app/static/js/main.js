@@ -4,9 +4,10 @@ const latitudeInput = document.getElementById('profile-latitude');
 const longitudeInput = document.getElementById('profile-longitude');
 const locationSourceInput = document.getElementById('profile-location-source');
 const locationStatus = document.getElementById('location-status');
+const mapLocationConsent = document.getElementById('share-location-on-map');
 
 if (gpsButton && manualButton && latitudeInput && longitudeInput
-    && locationSourceInput && locationStatus) {
+    && locationSourceInput && locationStatus && mapLocationConsent) {
     gpsButton.addEventListener('click', () => {
         if (!navigator.geolocation) {
             locationStatus.textContent =
@@ -21,6 +22,7 @@ if (gpsButton && manualButton && latitudeInput && longitudeInput
                 latitudeInput.value = coords.latitude.toFixed(6);
                 longitudeInput.value = coords.longitude.toFixed(6);
                 locationSourceInput.value = 'gps';
+                mapLocationConsent.disabled = false;
                 gpsButton.disabled = false;
                 locationStatus.textContent =
                     'GPS location captured. Save the profile to apply it.';
@@ -46,6 +48,8 @@ if (gpsButton && manualButton && latitudeInput && longitudeInput
         latitudeInput.value = '';
         longitudeInput.value = '';
         locationSourceInput.value = 'manual';
+        mapLocationConsent.checked = false;
+        mapLocationConsent.disabled = true;
         locationStatus.textContent =
             'Manual location selected. Enter a city or neighborhood above and save.';
     });

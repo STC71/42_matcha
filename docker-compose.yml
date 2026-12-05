@@ -14,6 +14,8 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/migrations/02-fame-rating.sql:/docker-entrypoint-initdb.d/02-fame-rating.sql:ro
+      - ./database/migrations/03-map-location-consent.sql:/docker-entrypoint-initdb.d/03-map-location-consent.sql:ro
+      - ./database/migrations/04-oauth-accounts.sql:/docker-entrypoint-initdb.d/04-oauth-accounts.sql:ro
     ports:
       - "5432:5432"
     healthcheck:

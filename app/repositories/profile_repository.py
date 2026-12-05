@@ -108,6 +108,7 @@ def update_profile(user_id: int, data: dict):
             latitude            = %s,
             longitude           = %s,
             location_source     = %s,
+            show_on_map         = %s,
             location_updated_at = CASE
                 WHEN %s = 'gps' OR %s IS NOT NULL OR %s IS NOT NULL THEN NOW()
                 ELSE NULL
@@ -126,6 +127,7 @@ def update_profile(user_id: int, data: dict):
             data.get("latitude"),
             data.get("longitude"),
             data.get("location_source", "manual"),
+            data.get("show_on_map", False),
             data.get("location_source", "manual"),
             data.get("city"),
             data.get("neighborhood"),

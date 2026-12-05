@@ -58,6 +58,9 @@ Interés recíproco → match → chat
 - Base de datos con un mínimo de 500 perfiles.
 - Programación de una consulta/cita y consulta de la lista de próximas citas.
 - Galería personal de hasta cinco fotos con carga por arrastre, rotación y filtros básicos.
+- Mapa interactivo de perfiles compatibles; compartir ubicación es opcional y las coordenadas se redondean antes de mostrarse.
+- Llamadas de audio/vídeo WebRTC entre matches, con señalización Socket.IO y permiso de cámara/micrófono solicitado por el navegador.
+- Inicio de sesión y vinculación de cuentas con 42 Intra OAuth 2.0.
 
 Las citas se proponen desde una conversación entre matches. La otra persona puede aceptar o rechazar; cualquiera de las dos puede cancelar una propuesta o cita aceptada. Las horas se interpretan en `APP_TIMEZONE` (por defecto `Europe/Madrid`) y el servidor rechaza fechas pasadas y horas locales inexistentes por cambios de reloj.
 
@@ -185,18 +188,26 @@ El árbol inicial contiene plantillas y puntos de entrada (`.env.example`, Compo
 cp .env.example .env
 openssl rand -hex 32 # Copia el resultado como SECRET_KEY; usa una contraseña local fuerte para PostgreSQL
 docker compose up --build -d
-docker compose exec app python scripts/seed.py
+docker compose exec app python -m scripts.seed
 ```
 
 El seed es idempotente y crea 500 perfiles sintéticos completos, con intereses, ubicación y avatares locales. Los secretos y datos de desarrollo deben permanecer fuera del control de versiones.
 
-En una instalación nueva, Compose aplica también `database/migrations/02-fame-rating.sql`.
-Para una base ya inicializada, aplicar la migración explícitamente:
+En una instalación nueva, Compose aplica las migraciones de fame rating, consentimiento del mapa y cuentas OAuth.
+Para una base ya inicializada, aplicar cada migración explícitamente:
 
 ```bash
 docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < database/migrations/02-fame-rating.sql
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < database/migrations/03-map-location-consent.sql
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < database/migrations/04-oauth-accounts.sql
 ```
+
+El mapa solo incluye perfiles compatibles que hayan activado por separado la opción de compartir ubicación. Los puntos se redondean a dos decimales y no exponen coordenadas GPS exactas.
+Las llamadas usan `RTC_ICE_SERVERS` para servidores STUN/TURN. El valor se configura como JSON en `.env`; para redes con NAT restrictivo se recomienda un TURN propio con credenciales temporales.
+Para habilitar 42 Intra, registra `FORTYTWO_REDIRECT_URI` como callback en la aplicación OAuth de 42 y configura `FORTYTWO_CLIENT_ID` y `FORTYTWO_CLIENT_SECRET` solo en `.env`. Los emails que ya pertenezcan a cuentas Matcha no se vinculan automáticamente: primero inicia sesión y autoriza la vinculación desde el perfil.
 
 ## ✅ Definition of Done
 

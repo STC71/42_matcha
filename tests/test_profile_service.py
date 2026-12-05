@@ -46,6 +46,7 @@ class ProfileUpdateTests(unittest.TestCase):
         self.assertIsNone(saved["latitude"])
         self.assertIsNone(saved["longitude"])
         self.assertEqual(saved["location_source"], "manual")
+        self.assertFalse(saved["show_on_map"])
         self.assertEqual(self.set_tags_mock.call_args.args[1], ["hiking", "cinema"])
 
     def test_valid_gps_location_is_saved(self):
@@ -55,6 +56,7 @@ class ProfileUpdateTests(unittest.TestCase):
                 location_source="gps",
                 latitude="36.721300",
                 longitude="-4.421400",
+                show_on_map="on",
             ),
             [],
         )
@@ -62,6 +64,17 @@ class ProfileUpdateTests(unittest.TestCase):
         saved = self.update_mock.call_args.args[1]
         self.assertEqual(saved["latitude"], 36.7213)
         self.assertEqual(saved["longitude"], -4.4214)
+        self.assertTrue(saved["show_on_map"])
+
+    def test_map_sharing_requires_gps_consent(self):
+        with self.assertRaises(ProfileError):
+            update_my_profile(
+                7,
+                self.profile_form(show_on_map="on"),
+                [],
+            )
+
+        self.update_mock.assert_not_called()
 
     def test_invalid_gps_coordinates_are_rejected(self):
         with self.assertRaises(ProfileError):

@@ -43,6 +43,12 @@
       </button>
     </div>
   </form>
+  <div class="mb-8 flex justify-end">
+    <a href="{{ url_for('auth.oauth42_start') }}"
+       class="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+      Connect 42 Intra
+    </a>
+  </div>
 
   <!-- Formulario de datos del perfil -->
   <form method="POST" class="space-y-8 bg-white shadow rounded-lg p-6 mb-8">
@@ -134,6 +140,16 @@
           Add a city or neighborhood, or choose GPS, to use matching.
         {% endif %}
       </p>
+      <label class="mt-4 flex items-start gap-3 text-sm text-gray-700">
+        <input id="share-location-on-map" type="checkbox" name="show_on_map"
+               class="mt-1 rounded border-gray-300 text-matcha-600 focus:ring-matcha-500"
+               {% if profile.show_on_map %}checked{% endif %}
+               {% if profile.location_source != 'gps' or profile.latitude is none %}disabled{% endif %}>
+        <span>
+          Show my approximate location to compatible users on the map.
+          Coordinates are rounded to roughly 1 km; this is separate from using GPS for matching.
+        </span>
+      </label>
     </div>
 
     <div>

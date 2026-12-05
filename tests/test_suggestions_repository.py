@@ -27,6 +27,30 @@ class SuggestionQueryTests(unittest.TestCase):
         self.assertIn(["hiking", "cinema"], params)
 
     @patch("app.repositories.suggestions_repository.execute", return_value=[])
+    def test_map_query_requires_opt_in_and_returns_rounded_coordinates(self, execute):
+        get_suggestions(
+            12,
+            {
+                "min_age": None,
+                "max_age": None,
+                "min_fame": None,
+                "max_fame": None,
+                "location": "",
+                "tags": [],
+                "sort": "relevance",
+            },
+            501,
+            0,
+            include_map_points=True,
+        )
+
+        query = execute.call_args.args[0]
+        self.assertIn("p.show_on_map = TRUE", query)
+        self.assertIn("p.location_source = 'gps'", query)
+        self.assertIn("ROUND(p.latitude::NUMERIC, 2)", query)
+        self.assertIn("ROUND(p.longitude::NUMERIC, 2)", query)
+
+    @patch("app.repositories.suggestions_repository.execute", return_value=[])
     def test_unrecognized_sort_uses_relevance_order(self, execute):
         get_suggestions(
             12,

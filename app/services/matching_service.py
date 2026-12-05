@@ -6,6 +6,7 @@ from app.services.notification_service import notify_user
 
 
 PAGE_SIZE = 24
+MAX_MAP_POINTS = 500
 MAX_PAGE = 10000
 SORT_OPTIONS = {
     "relevance", "location", "age_asc", "age_desc",
@@ -100,6 +101,22 @@ def get_suggestions(user_id: int, query) -> dict:
         "filters": filters,
         "has_next": len(rows) > PAGE_SIZE,
         "page": filters["page"],
+    }
+
+
+def get_map_suggestions(user_id: int, query) -> dict:
+    filters = parse_search_filters(query)
+    rows = suggestions_repo.get_suggestions(
+        user_id,
+        filters,
+        MAX_MAP_POINTS + 1,
+        0,
+        include_map_points=True,
+    )
+    return {
+        "profiles": rows[:MAX_MAP_POINTS],
+        "filters": filters,
+        "truncated": len(rows) > MAX_MAP_POINTS,
     }
 
 

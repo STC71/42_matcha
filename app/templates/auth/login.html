@@ -27,6 +27,18 @@
         Sign in
       </button>
     </form>
+    <div class="relative">
+      <div class="absolute inset-0 flex items-center" aria-hidden="true">
+        <div class="w-full border-t border-gray-200"></div>
+      </div>
+      <div class="relative flex justify-center">
+        <span class="bg-gray-50 px-3 text-sm text-gray-500">or</span>
+      </div>
+    </div>
+    <a href="{{ url_for('auth.oauth42_start') }}"
+       class="block w-full rounded-md border border-gray-300 bg-white px-4 py-2.5 text-center text-sm font-medium text-gray-800 hover:bg-gray-50">
+      Continue with 42 Intra
+    </a>
     <p class="text-center text-sm text-gray-600">
       No account? <a href="{{ url_for('auth.register') }}" class="font-medium text-matcha-600 hover:underline">Create one</a>
     </p>

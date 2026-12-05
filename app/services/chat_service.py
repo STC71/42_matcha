@@ -67,3 +67,8 @@ def send_message(user_id: int, conversation_id: int, raw_content: str):
 
 def can_join_conversation(user_id: int, conversation_id: int) -> bool:
     return chat_repo.is_conversation_member(user_id, conversation_id)
+
+
+def get_conversation_peer(user_id: int, conversation_id: int):
+    conversation = chat_repo.get_conversation(user_id, conversation_id)
+    return conversation["user_id"] if conversation else None

@@ -48,6 +48,7 @@
                     {% if current_user %}
                         <a href="{{ url_for('browse.suggestions') }}" class="text-sm font-medium hover:text-matcha-600">Discover</a>
                         <a href="{{ url_for('browse.search') }}" class="text-sm font-medium hover:text-matcha-600">Search</a>
+                        <a href="{{ url_for('browse.map_view') }}" class="text-sm font-medium hover:text-matcha-600">Map</a>
                         <a href="{{ url_for('browse.likes') }}" class="text-sm font-medium hover:text-matcha-600">Likes</a>
                         <a href="{{ url_for('chat.inbox') }}" class="text-sm font-medium hover:text-matcha-600">
                             Messages

@@ -9,11 +9,46 @@ Centraliza toda la configuración.
 Lee las variables del .env y define clases distintas según el entorno (development / production / testing).
 """
 
+import json
 import os
 from datetime import timedelta
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def _load_rtc_ice_servers():
+    raw = os.getenv(
+        "RTC_ICE_SERVERS",
+        '[{"urls":"stun:stun.l.google.com:19302"}]',
+    )
+    try:
+        servers = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ValueError("RTC_ICE_SERVERS must be a JSON array.") from error
+    if not isinstance(servers, list) or not servers:
+        raise ValueError("RTC_ICE_SERVERS must be a non-empty JSON array.")
+    if any(
+        not isinstance(server, dict)
+        or (
+            isinstance(server.get("urls"), str)
+            and not server["urls"].strip()
+        )
+        or (
+            isinstance(server.get("urls"), list)
+            and (
+                not server["urls"]
+                or any(
+                    not isinstance(url, str) or not url.strip()
+                    for url in server["urls"]
+                )
+            )
+        )
+        or not isinstance(server.get("urls"), (str, list))
+        for server in servers
+    ):
+        raise ValueError("Each RTC ICE server must define a URL.")
+    return servers
 
 
 class Config:
@@ -24,6 +59,13 @@ class Config:
     APP_NAME = os.getenv("APP_NAME", "Matcha")
     APP_URL = os.getenv("APP_URL", "http://localhost:5000")
     APP_TIMEZONE = os.getenv("APP_TIMEZONE", "Europe/Madrid")
+    RTC_ICE_SERVERS = _load_rtc_ice_servers()
+    FORTYTWO_CLIENT_ID = os.getenv("FORTYTWO_CLIENT_ID", "")
+    FORTYTWO_CLIENT_SECRET = os.getenv("FORTYTWO_CLIENT_SECRET", "")
+    FORTYTWO_REDIRECT_URI = os.getenv(
+        "FORTYTWO_REDIRECT_URI",
+        f"{APP_URL.rstrip('/')}/auth/42/callback",
+    )
 
     # ----------------------------------------------------------
     # Base de datos

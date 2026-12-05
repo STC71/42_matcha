@@ -1,9 +1,13 @@
 """
 Rutas de autenticación: registro, login, verificación y reset de contraseña.
 """
+import hmac
+import secrets
+import time
+
 from flask import (
     Blueprint, render_template, redirect, url_for,
-    session, flash, request
+    session, flash, request, abort
 )
 from app.utils.decorators import guest_required, login_required
 from app.services.auth_service import (
@@ -11,8 +15,27 @@ from app.services.auth_service import (
     request_password_reset, reset_password, AuthError
 )
 from app.repositories import user_repository as user_repo
+from app.services.oauth_service import (
+    OAuthError,
+    authenticate_or_link,
+    build_authorization_url,
+    fetch_identity,
+)
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+OAUTH_STATE_TTL_SECONDS = 600
+
+
+def _set_user_session(user):
+    session.clear()
+    session.permanent = True
+    session["user_id"] = user["id"]
+    session["username"] = user["username"]
+    session["first_name"] = user["first_name"]
+
+
+def _oauth_return_url(link_user_id):
+    return url_for("profile.me") if link_user_id is not None else url_for("auth.login")
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -63,12 +86,7 @@ def login():
         try:
             user = login_user(username, password)
 
-            # Guardamos datos mínimos en la sesión
-            session.clear()
-            session.permanent = True
-            session["user_id"] = user["id"]
-            session["username"] = user["username"]
-            session["first_name"] = user["first_name"]
+            _set_user_session(user)
 
             flash(f"Welcome back, {user['first_name']}!", "success")
 
@@ -82,6 +100,59 @@ def login():
             flash(e.message, "error")
 
     return render_template("auth/login.html")
+
+
+@auth_bp.route("/42")
+def oauth42_start():
+    state = secrets.token_urlsafe(32)
+    link_user_id = session.get("user_id")
+    try:
+        authorization_url = build_authorization_url(state)
+    except OAuthError as error:
+        flash(error.args[0], "error")
+        return redirect(_oauth_return_url(link_user_id))
+
+    session["oauth42_state"] = state
+    session["oauth42_started_at"] = time.time()
+    session["oauth42_link_user_id"] = link_user_id
+    return redirect(authorization_url)
+
+
+@auth_bp.route("/42/callback")
+def oauth42_callback():
+    expected_state = session.pop("oauth42_state", None)
+    started_at = session.pop("oauth42_started_at", None)
+    link_user_id = session.pop("oauth42_link_user_id", None)
+    supplied_state = request.args.get("state", "")
+    if (
+        not isinstance(expected_state, str)
+        or not supplied_state
+        or not hmac.compare_digest(expected_state, supplied_state)
+        or not isinstance(started_at, (int, float))
+        or time.time() - started_at > OAUTH_STATE_TTL_SECONDS
+        or session.get("user_id") != link_user_id
+    ):
+        abort(400, description="Invalid or expired OAuth state.")
+
+    if request.args.get("error"):
+        flash("42 Intra authorization was cancelled or denied.", "error")
+        return redirect(_oauth_return_url(link_user_id))
+
+    try:
+        identity = fetch_identity(request.args.get("code", ""))
+        user = authenticate_or_link(identity, link_user_id)
+    except OAuthError as error:
+        flash(error.args[0], "error")
+        return redirect(_oauth_return_url(link_user_id))
+
+    user_repo.update_last_seen(user["id"])
+    if link_user_id is None:
+        _set_user_session(user)
+        flash(f"Welcome to Matcha, {user['first_name']}!", "success")
+        return redirect(url_for("browse.suggestions"))
+
+    flash("42 Intra has been linked to your Matcha account.", "success")
+    return redirect(url_for("profile.me"))
 
 
 @auth_bp.route("/logout")

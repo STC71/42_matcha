@@ -41,6 +41,7 @@ def update_my_profile(user_id: int, form_data: dict, tag_list: list[str]):
     city = (form_data.get("city") or "").strip() or None
     neighborhood = (form_data.get("neighborhood") or "").strip() or None
     location_source = form_data.get("location_source") or "manual"
+    show_on_map = form_data.get("show_on_map") == "on"
 
     # Validaciones básicas
     if gender and gender not in ("male", "female", "non-binary", "other"):
@@ -85,6 +86,12 @@ def update_my_profile(user_id: int, form_data: dict, tag_list: list[str]):
             raise ProfileError("The GPS coordinates are invalid.")
     elif not city and not neighborhood:
         latitude = longitude = None
+    if show_on_map and (
+        location_source != "gps" or latitude is None or longitude is None
+    ):
+        raise ProfileError(
+            "Use GPS and explicitly share your approximate location to appear on the map."
+        )
 
     normalized_tags = []
     for tag in tag_list:
@@ -115,6 +122,7 @@ def update_my_profile(user_id: int, form_data: dict, tag_list: list[str]):
         "latitude": latitude,
         "longitude": longitude,
         "location_source": location_source,
+        "show_on_map": show_on_map,
         "is_complete": is_complete,
     })
 

@@ -21,10 +21,29 @@ SORT_ORDERS = {
 }
 
 
-def get_suggestions(user_id: int, filters: dict, limit: int, offset: int):
+def get_suggestions(
+    user_id: int,
+    filters: dict,
+    limit: int,
+    offset: int,
+    include_map_points: bool = False,
+):
     """Fetch compatible profiles using only validated filters and sort choices."""
     conditions = []
     params = [user_id]
+    map_columns = ""
+    map_condition = ""
+    if include_map_points:
+        map_columns = """
+                ROUND(p.latitude::NUMERIC, 2)::DOUBLE PRECISION AS map_latitude,
+                ROUND(p.longitude::NUMERIC, 2)::DOUBLE PRECISION AS map_longitude,
+        """
+        map_condition = """
+              AND p.show_on_map = TRUE
+              AND p.location_source = 'gps'
+              AND p.latitude BETWEEN -90 AND 90
+              AND p.longitude BETWEEN -180 AND 180
+        """
 
     if filters["min_age"] is not None:
         conditions.append(
@@ -81,6 +100,7 @@ def get_suggestions(user_id: int, filters: dict, limit: int, offset: int):
                 p.gender,
                 p.biography,
                 p.city,
+                {map_columns}
                 photo.filename AS profile_photo,
                 COALESCE(shared.tags, ARRAY[]::VARCHAR[]) AS shared_tags,
                 COALESCE(shared.tag_count, 0) AS shared_tag_count,
@@ -177,6 +197,7 @@ def get_suggestions(user_id: int, filters: dict, limit: int, offset: int):
                     WHERE m.user1_id = LEAST(viewer.user_id, p.user_id)
                       AND m.user2_id = GREATEST(viewer.user_id, p.user_id)
               )
+              {map_condition}
               {extra_conditions}
         )
         SELECT *

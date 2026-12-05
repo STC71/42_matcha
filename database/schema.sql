@@ -55,6 +55,19 @@ CREATE INDEX idx_users_fame ON users(fame_rating DESC);
 CREATE INDEX idx_users_online ON users(is_online) WHERE is_online = TRUE;
 
 -- ============================================================
+-- OAUTH ACCOUNTS
+-- ============================================================
+CREATE TABLE oauth_accounts (
+    id               SERIAL PRIMARY KEY,
+    user_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider         VARCHAR(50) NOT NULL,
+    provider_user_id VARCHAR(128) NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (provider, provider_user_id),
+    UNIQUE (provider, user_id)
+);
+
+-- ============================================================
 -- PROFILES (información extendida)
 -- ============================================================
 CREATE TABLE profiles (
@@ -75,6 +88,7 @@ CREATE TABLE profiles (
     location_source     VARCHAR(20) DEFAULT 'manual'
                             CHECK (location_source IN ('gps', 'manual', 'ip')),
     location_updated_at TIMESTAMPTZ,
+    show_on_map         BOOLEAN NOT NULL DEFAULT FALSE,
 
     is_complete         BOOLEAN NOT NULL DEFAULT FALSE,
 
@@ -83,6 +97,9 @@ CREATE TABLE profiles (
 );
 
 CREATE INDEX idx_profiles_lat_lng ON profiles(latitude, longitude) WHERE latitude IS NOT NULL;
+CREATE INDEX idx_profiles_map_share
+    ON profiles(show_on_map)
+    WHERE show_on_map = TRUE AND latitude IS NOT NULL AND longitude IS NOT NULL;
 
 -- ============================================================
 -- TAGS (intereses reutilizables)

@@ -1,6 +1,7 @@
 from flask import (
     Blueprint,
     abort,
+    current_app,
     flash,
     jsonify,
     redirect,
@@ -40,6 +41,7 @@ def conversation(conversation_id):
         "chat/conversation.html",
         conversation=details,
         messages=messages,
+        rtc_ice_servers=current_app.config["RTC_ICE_SERVERS"],
     )
 
 
