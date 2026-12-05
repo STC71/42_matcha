@@ -2,6 +2,9 @@
 Servicio de autenticación.
 Contiene la lógica de negocio: registro, login, verificación y reset.
 """
+import re
+
+import psycopg2
 from flask import current_app, url_for
 from flask_mail import Message
 
@@ -20,6 +23,34 @@ class AuthError(Exception):
     def __init__(self, message: str):
         self.message = message
         super().__init__(message)
+
+
+def update_account_details(user_id: int, form_data: dict) -> dict:
+    """Valida y actualiza el email y nombre público de la cuenta."""
+    email = (form_data.get("email") or "").strip().lower()
+    first_name = (form_data.get("first_name") or "").strip()
+    last_name = (form_data.get("last_name") or "").strip()
+
+    if not email or not first_name or not last_name:
+        raise AuthError("Email, first name and last name are required.")
+    if len(email) > 255 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise AuthError("Enter a valid email address.")
+    if len(first_name) > 100 or len(last_name) > 100:
+        raise AuthError("Names must be 100 characters or fewer.")
+
+    existing = user_repo.find_by_email(email)
+    if existing and existing["id"] != user_id:
+        raise AuthError("An account with this email already exists.")
+
+    try:
+        updated = user_repo.update_account_details(
+            user_id, email, first_name, last_name
+        )
+    except psycopg2.errors.UniqueViolation as error:
+        raise AuthError("An account with this email already exists.") from error
+    if not updated:
+        raise AuthError("Account not found.")
+    return updated
 
 
 def register_user(email: str, username: str, first_name: str,

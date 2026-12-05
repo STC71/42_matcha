@@ -61,6 +61,8 @@ Interés recíproco → match → chat
 ### Comportamiento social y de descubrimiento
 
 - Sugerencias alineadas con la orientación sexual; si no se informa, se considera bisexual por defecto.
+- Las sugerencias requieren compatibilidad recíproca y muestran solo perfiles verificados, activos, completos y con foto; se ordenan por tags compartidos, distancia (ubicaciones desconocidas al final) y fame rating.
+- `bisexual` y `other` no restringen la compatibilidad; `heterosexual` busca el género binario opuesto y `homosexual` el mismo género. Los bloqueos y likes ya enviados excluyen perfiles de sugerencias.
 - Ranking explicable por proximidad, intereses compartidos y mayor fame rating.
 - Búsqueda avanzada por edad, rango de fame, ubicación y una o varias etiquetas.
 - Ordenación y filtros por edad, ubicación, fame rating y etiquetas.
@@ -173,10 +175,12 @@ El árbol inicial contiene plantillas y puntos de entrada (`.env.example`, Compo
 ```bash
 # Flujo de desarrollo
 cp .env.example .env
+openssl rand -hex 32 # Copia el resultado como SECRET_KEY; usa una contraseña local fuerte para PostgreSQL
 docker compose up --build -d
+docker compose exec app python scripts/seed.py
 ```
 
-Después deben ejecutarse migraciones/seed y verificarse los 500 perfiles. Los secretos y datos de desarrollo deben permanecer fuera del control de versiones.
+El seed es idempotente y crea 500 perfiles sintéticos completos, con intereses, ubicación y avatares locales. Los secretos y datos de desarrollo deben permanecer fuera del control de versiones.
 
 ## ✅ Definition of Done
 

@@ -19,6 +19,48 @@ def get_profile(user_id: int):
     )
 
 
+def get_public_profile(viewer_id: int, user_id: int):
+    """Fetch an eligible public profile and record the visit atomically."""
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT p.user_id, u.username, u.first_name, u.fame_rating,
+                       u.is_online, u.last_seen, p.gender, p.sexual_orientation,
+                       p.biography,
+                       DATE_PART('year', AGE(CURRENT_DATE, p.birth_date))::INTEGER AS age,
+                       p.city, p.neighborhood
+                FROM profiles p
+                JOIN users u ON u.id = p.user_id
+                WHERE p.user_id = %s
+                  AND p.user_id <> %s
+                  AND p.is_complete = TRUE
+                  AND u.is_active = TRUE
+                  AND u.is_verified = TRUE
+                  AND EXISTS (
+                      SELECT 1 FROM photos photo
+                      WHERE photo.user_id = p.user_id AND photo.is_profile = TRUE
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM blocks b
+                      WHERE (b.blocker_id = %s AND b.blocked_id = p.user_id)
+                         OR (b.blocker_id = p.user_id AND b.blocked_id = %s)
+                  )
+                """,
+                (user_id, viewer_id, viewer_id, viewer_id),
+            )
+            profile = cur.fetchone()
+            if profile:
+                cur.execute(
+                    """
+                    INSERT INTO profile_views (viewer_id, viewed_id)
+                    VALUES (%s, %s)
+                    """,
+                    (viewer_id, user_id),
+                )
+            return profile
+
+
 def update_profile(user_id: int, data: dict):
     """Actualiza los campos del perfil."""
     execute(
@@ -34,8 +76,8 @@ def update_profile(user_id: int, data: dict):
             longitude           = %s,
             location_source     = %s,
             location_updated_at = CASE
-                WHEN %s IS NOT NULL THEN NOW()
-                ELSE location_updated_at
+                WHEN %s = 'gps' OR %s IS NOT NULL OR %s IS NOT NULL THEN NOW()
+                ELSE NULL
             END,
             is_complete         = %s,
             updated_at          = NOW()
@@ -51,11 +93,36 @@ def update_profile(user_id: int, data: dict):
             data.get("latitude"),
             data.get("longitude"),
             data.get("location_source", "manual"),
-            data.get("latitude"),          # para el CASE
+            data.get("location_source", "manual"),
+            data.get("city"),
+            data.get("neighborhood"),
             data.get("is_complete", False),
             user_id,
         ),
     )
+
+
+def has_matching_location(user_id: int) -> bool:
+    row = execute(
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM profiles
+            WHERE user_id = %s
+              AND (
+                    city IS NOT NULL
+                    OR neighborhood IS NOT NULL
+                    OR (
+                        latitude BETWEEN -90 AND 90
+                        AND longitude BETWEEN -180 AND 180
+                    )
+              )
+        ) AS has_location
+        """,
+        (user_id,),
+        fetchone=True,
+    )
+    return bool(row and row["has_location"])
 
 
 def get_user_tags(user_id: int):

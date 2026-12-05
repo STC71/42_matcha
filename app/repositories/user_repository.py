@@ -63,6 +63,24 @@ def find_by_id(user_id: int):
     )
 
 
+def update_account_details(user_id: int, email: str, first_name: str,
+                           last_name: str):
+    """Actualiza los datos editables de la cuenta y devuelve los valores guardados."""
+    return execute(
+        """
+        UPDATE users
+        SET email = %s,
+            first_name = %s,
+            last_name = %s,
+            updated_at = NOW()
+        WHERE id = %s
+        RETURNING email, first_name, last_name
+        """,
+        (email, first_name, last_name, user_id),
+        fetchone=True,
+    )
+
+
 def find_by_verification_token(token: str):
     """Busca un usuario por token de verificación de email."""
     return execute(

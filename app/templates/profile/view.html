@@ -1,8 +1,103 @@
 {% extends "base.html" %}
-{% block title %}profile/view — Matcha{% endblock %}
+{% block title %}{{ profile.first_name }}'s Profile — Matcha{% endblock %}
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-12">
-  <h1 class="text-2xl font-bold">profile/view</h1>
-  <p class="mt-2 text-gray-600">Coming soon...</p>
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <a href="{{ url_for('browse.suggestions') }}" class="text-sm font-medium text-matcha-700 hover:underline">
+    ← Back to discovery
+  </a>
+
+  <section class="mt-6 overflow-hidden rounded-xl bg-white shadow">
+    {% if profile.photos %}
+      <div class="grid grid-cols-1 gap-1 sm:grid-cols-2">
+        {% for photo in profile.photos %}
+          <img
+            src="{{ url_for('profile.serve_photo', user_id=profile.user_id, filename=photo.filename) }}"
+            alt="{{ profile.first_name }}'s photo"
+            class="h-80 w-full object-cover {% if loop.index > 2 %}hidden sm:block{% endif %}"
+          >
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="space-y-6 p-6 sm:p-8">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">
+            {{ profile.first_name }}{% if profile.age is not none %}, {{ profile.age }}{% endif %}
+          </h1>
+          <p class="mt-1 text-gray-500">@{{ profile.username }}</p>
+          <p class="mt-2 text-sm text-gray-600">
+            {% if profile.is_online %}
+              <span class="font-medium text-green-700">Online now</span>
+            {% elif profile.last_seen %}
+              Last seen {{ profile.last_seen.strftime('%Y-%m-%d %H:%M') }}
+            {% else %}
+              Offline
+            {% endif %}
+          </p>
+        </div>
+        <span class="rounded-full bg-matcha-50 px-3 py-1 text-sm font-medium text-matcha-800">
+          Fame {{ profile.fame_rating }}
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
+        {% if profile.gender %}<span>{{ profile.gender|replace('-', ' ')|title }}</span>{% endif %}
+        {% if profile.city or profile.neighborhood %}
+          <span>{{ profile.neighborhood or '' }}{% if profile.neighborhood and profile.city %}, {% endif %}{{ profile.city or '' }}</span>
+        {% endif %}
+      </div>
+
+      {% if profile.biography %}
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500">About</h2>
+          <p class="mt-2 whitespace-pre-line leading-7 text-gray-700">{{ profile.biography }}</p>
+        </div>
+      {% endif %}
+
+      {% if profile.tags %}
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500">Interests</h2>
+          <div class="mt-2 flex flex-wrap gap-2">
+            {% for tag in profile.tags %}
+              <span class="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">#{{ tag.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('browse.like', user_id=profile.user_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit"
+                class="w-full rounded-md bg-matcha-600 px-4 py-3 font-medium text-white hover:bg-matcha-700 focus:outline-none focus:ring-2 focus:ring-matcha-500 focus:ring-offset-2">
+          Like 😍
+        </button>
+      </form>
+
+      <details class="border-t border-gray-200 pt-4">
+        <summary class="cursor-pointer text-sm font-medium text-gray-600">Safety options</summary>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <form method="POST" action="{{ url_for('profile.report', user_id=profile.user_id) }}" class="space-y-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="report-reason" class="block text-sm font-medium text-gray-700">Report this profile</label>
+            <textarea id="report-reason" name="reason" required maxlength="500" rows="2"
+                      class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                      placeholder="Tell us why this profile should be reviewed"></textarea>
+            <button type="submit" class="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50">
+              Submit report
+            </button>
+          </form>
+          <form method="POST" action="{{ url_for('profile.block', user_id=profile.user_id) }}"
+                onsubmit="return confirm('Block this profile? They will no longer appear in your discovery results.')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <p class="text-sm text-gray-600">Blocked profiles are removed from your suggestions and search.</p>
+            <button type="submit" class="mt-2 rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
+              Block profile
+            </button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </section>
 </div>
 {% endblock %}

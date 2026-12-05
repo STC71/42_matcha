@@ -10,6 +10,14 @@ from app.utils.decorators import login_required
 from app.services.profile_service import (
     get_my_profile, update_my_profile, ProfileError
 )
+from app.services.auth_service import update_account_details, AuthError
+from app.services.social_service import (
+    SocialError,
+    block_user,
+    get_blocked_users,
+    report_user,
+    unblock_user,
+)
 from app.repositories import profile_repository as profile_repo
 from app.utils.files import save_image, MAX_PHOTOS_PER_USER
 
@@ -23,6 +31,15 @@ def me():
 
     if request.method == "POST":
         action = request.form.get("action", "save_profile")
+
+        if action == "save_account":
+            try:
+                account = update_account_details(user_id, request.form)
+                session["first_name"] = account["first_name"]
+                flash("Account details updated.", "success")
+            except AuthError as error:
+                flash(error.message, "error")
+            return redirect(url_for("profile.me"))
 
         if action == "upload_photo":
             file = request.files.get("photo")
@@ -101,11 +118,56 @@ def view(user_id):
     if user_id == session["user_id"]:
         return redirect(url_for("profile.me"))
 
-    profile = profile_repo.get_profile(user_id)
+    profile = profile_repo.get_public_profile(session["user_id"], user_id)
     if not profile:
-        flash("User not found.", "error")
+        flash("This profile is not available.", "error")
         return redirect(url_for("browse.suggestions"))
 
     profile["tags"] = profile_repo.get_user_tags(user_id)
     profile["photos"] = profile_repo.get_photos(user_id)
     return render_template("profile/view.html", profile=profile)
+
+
+@profile_bp.route("/blocked")
+@login_required
+def blocked():
+    return render_template(
+        "profile/blocked.html",
+        blocked_users=get_blocked_users(session["user_id"]),
+    )
+
+
+@profile_bp.route("/<int:user_id>/block", methods=["POST"])
+@login_required
+def block(user_id):
+    try:
+        block_user(session["user_id"], user_id)
+    except SocialError as error:
+        flash(error.message, "error")
+        return redirect(url_for("profile.view", user_id=user_id))
+    flash("Profile blocked. You can manage blocked accounts from your profile.", "success")
+    return redirect(url_for("profile.blocked"))
+
+
+@profile_bp.route("/<int:user_id>/report", methods=["POST"])
+@login_required
+def report(user_id):
+    try:
+        report_user(session["user_id"], user_id, request.form.get("reason", ""))
+    except SocialError as error:
+        flash(error.message, "error")
+    else:
+        flash("Thank you. Your report has been submitted for review.", "success")
+    return redirect(url_for("profile.view", user_id=user_id))
+
+
+@profile_bp.route("/<int:user_id>/unblock", methods=["POST"])
+@login_required
+def unblock(user_id):
+    try:
+        unblock_user(session["user_id"], user_id)
+    except SocialError as error:
+        flash(error.message, "error")
+    else:
+        flash("Profile unblocked.", "success")
+    return redirect(url_for("profile.blocked"))

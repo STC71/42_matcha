@@ -12,19 +12,47 @@
     {% endif %}
   </div>
 
+  <form method="POST" class="space-y-6 bg-white shadow rounded-lg p-6 mb-8">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="save_account">
+    <h2 class="text-lg font-semibold">Account details</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="account-first-name" class="block text-sm font-medium text-gray-700">First name</label>
+        <input id="account-first-name" name="first_name" required maxlength="100"
+               value="{{ profile.first_name }}"
+               class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+      </div>
+      <div>
+        <label for="account-last-name" class="block text-sm font-medium text-gray-700">Last name</label>
+        <input id="account-last-name" name="last_name" required maxlength="100"
+               value="{{ profile.last_name }}"
+               class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+      </div>
+    </div>
+    <div>
+      <label for="account-email" class="block text-sm font-medium text-gray-700">Email</label>
+      <input id="account-email" name="email" type="email" required maxlength="255"
+             value="{{ profile.email }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+    </div>
+    <div class="flex justify-end">
+      <button type="submit"
+              class="rounded-md bg-matcha-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-matcha-700">
+        Save account details
+      </button>
+    </div>
+  </form>
+
   <!-- Formulario de datos del perfil -->
   <form method="POST" class="space-y-8 bg-white shadow rounded-lg p-6 mb-8">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="action" value="save_profile">
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
       <div>
         <label class="block text-sm font-medium text-gray-500">Username</label>
         <p class="mt-1 text-lg font-medium">{{ profile.username }}</p>
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-gray-500">Email</label>
-        <p class="mt-1 text-lg">{{ profile.email }}</p>
       </div>
     </div>
 
@@ -65,15 +93,47 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">City</label>
-        <input type="text" name="city" value="{{ profile.city or '' }}"
+        <label for="profile-city" class="block text-sm font-medium text-gray-700 mb-1">City</label>
+        <input id="profile-city" type="text" name="city" maxlength="120" value="{{ profile.city or '' }}"
                class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="e.g. Málaga">
       </div>
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Neighborhood</label>
-        <input type="text" name="neighborhood" value="{{ profile.neighborhood or '' }}"
+        <label for="profile-neighborhood" class="block text-sm font-medium text-gray-700 mb-1">Neighborhood</label>
+        <input id="profile-neighborhood" type="text" name="neighborhood" maxlength="120" value="{{ profile.neighborhood or '' }}"
                class="w-full rounded-md border border-gray-300 px-3 py-2" placeholder="e.g. Centro">
       </div>
+    </div>
+
+    <div class="rounded-lg border border-gray-200 p-4">
+      <p class="text-sm font-medium text-gray-800">Location for matching</p>
+      <p class="mt-1 text-sm text-gray-600">
+        Your location is only requested when you choose GPS. You can instead enter a city or neighborhood above.
+      </p>
+      <input type="hidden" name="latitude" id="profile-latitude"
+             value="{{ profile.latitude if profile.latitude is not none else '' }}">
+      <input type="hidden" name="longitude" id="profile-longitude"
+             value="{{ profile.longitude if profile.longitude is not none else '' }}">
+      <input type="hidden" name="location_source" id="profile-location-source"
+             value="{{ profile.location_source or 'manual' }}">
+      <div class="mt-3 flex flex-wrap gap-3">
+        <button type="button" id="use-gps-location"
+                class="rounded-md border border-matcha-600 px-4 py-2 text-sm font-medium text-matcha-700 hover:bg-matcha-50">
+          Use my current location
+        </button>
+        <button type="button" id="use-manual-location"
+                class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          Use manual location
+        </button>
+      </div>
+      <p id="location-status" class="mt-2 text-sm text-gray-600" role="status" aria-live="polite">
+        {% if profile.location_source == 'gps' and profile.latitude is not none %}
+          Saved GPS location. Save the profile to apply any changes.
+        {% elif profile.city or profile.neighborhood %}
+          Manual location saved.
+        {% else %}
+          Add a city or neighborhood, or choose GPS, to use matching.
+        {% endif %}
+      </p>
     </div>
 
     <div>

@@ -1,8 +1,16 @@
 {% extends "base.html" %}
-{% block title %}browse/suggestions — Matcha{% endblock %}
+{% block title %}Suggestions — Matcha{% endblock %}
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-12">
-  <h1 class="text-2xl font-bold">browse/suggestions</h1>
-  <p class="mt-2 text-gray-600">Coming soon...</p>
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Suggestions</h1>
+    <p class="mt-2 text-gray-600">
+      Profiles are ordered by local area, proximity, shared interests and fame rating.
+      Only complete, active profiles with a profile photo are shown.
+    </p>
+  </div>
+  {% include "browse/_filters.html" %}
+  {% include "browse/_profile_cards.html" %}
+  {% include "browse/_pagination.html" %}
 </div>
 {% endblock %}

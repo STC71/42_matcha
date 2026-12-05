@@ -1,0 +1,25 @@
+import unittest
+
+from jinja2 import Environment, FileSystemLoader
+
+
+class TemplateSyntaxTests(unittest.TestCase):
+    def test_profile_and_browse_templates_compile(self):
+        environment = Environment(loader=FileSystemLoader("app/templates"))
+
+        for template in (
+            "profile/me.html",
+            "profile/view.html",
+            "profile/blocked.html",
+            "browse/suggestions.html",
+            "browse/search.html",
+            "browse/_filters.html",
+            "browse/_profile_cards.html",
+            "browse/_pagination.html",
+        ):
+            with self.subTest(template=template):
+                environment.get_template(template)
+
+
+if __name__ == "__main__":
+    unittest.main()

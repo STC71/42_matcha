@@ -1,0 +1,61 @@
+<form method="GET" action="{{ action_url }}" class="mb-8 rounded-xl bg-white p-5 shadow">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <label for="min-age" class="block text-sm font-medium text-gray-700">Minimum age</label>
+      <input id="min-age" name="min_age" type="number" min="18" max="120"
+             value="{{ filters.min_age if filters.min_age is not none else '' }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+    </div>
+    <div>
+      <label for="max-age" class="block text-sm font-medium text-gray-700">Maximum age</label>
+      <input id="max-age" name="max_age" type="number" min="18" max="120"
+             value="{{ filters.max_age if filters.max_age is not none else '' }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+    </div>
+    <div>
+      <label for="min-fame" class="block text-sm font-medium text-gray-700">Minimum fame</label>
+      <input id="min-fame" name="min_fame" type="number" min="0" max="100"
+             value="{{ filters.min_fame if filters.min_fame is not none else '' }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+    </div>
+    <div>
+      <label for="max-fame" class="block text-sm font-medium text-gray-700">Maximum fame</label>
+      <input id="max-fame" name="max_fame" type="number" min="0" max="100"
+             value="{{ filters.max_fame if filters.max_fame is not none else '' }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+    </div>
+    <div>
+      <label for="search-location" class="block text-sm font-medium text-gray-700">City or neighborhood</label>
+      <input id="search-location" name="location" maxlength="120"
+             value="{{ filters.location }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+    </div>
+    <div>
+      <label for="search-tags" class="block text-sm font-medium text-gray-700">Interests</label>
+      <input id="search-tags" name="tags" maxlength="560"
+             value="{{ filters.tags_text }}"
+             class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+      <p class="mt-1 text-xs text-gray-500">Comma-separated; profiles matching any tag are included.</p>
+    </div>
+    <div>
+      <label for="sort-order" class="block text-sm font-medium text-gray-700">Sort by</label>
+      <select id="sort-order" name="sort"
+              class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2">
+        <option value="relevance" {% if filters.sort == 'relevance' %}selected{% endif %}>Recommended</option>
+        <option value="location" {% if filters.sort == 'location' %}selected{% endif %}>Location</option>
+        <option value="age_asc" {% if filters.sort == 'age_asc' %}selected{% endif %}>Age: low to high</option>
+        <option value="age_desc" {% if filters.sort == 'age_desc' %}selected{% endif %}>Age: high to low</option>
+        <option value="fame_desc" {% if filters.sort == 'fame_desc' %}selected{% endif %}>Fame: high to low</option>
+        <option value="fame_asc" {% if filters.sort == 'fame_asc' %}selected{% endif %}>Fame: low to high</option>
+        <option value="tags_desc" {% if filters.sort == 'tags_desc' %}selected{% endif %}>Shared interests</option>
+      </select>
+    </div>
+  </div>
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <button type="submit"
+            class="rounded-md bg-matcha-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-matcha-700">
+      Apply filters
+    </button>
+    <a href="{{ action_url }}" class="text-sm font-medium text-matcha-700 hover:underline">Clear filters</a>
+  </div>
+</form>
