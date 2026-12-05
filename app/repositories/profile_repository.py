@@ -29,7 +29,15 @@ def get_public_profile(viewer_id: int, user_id: int):
                        u.is_online, u.last_seen, p.gender, p.sexual_orientation,
                        p.biography,
                        DATE_PART('year', AGE(CURRENT_DATE, p.birth_date))::INTEGER AS age,
-                       p.city, p.neighborhood
+                       p.city, p.neighborhood,
+                       EXISTS (
+                           SELECT 1 FROM likes l
+                           WHERE l.from_user_id = %s AND l.to_user_id = p.user_id
+                       ) AS viewer_liked,
+                       EXISTS (
+                           SELECT 1 FROM likes l
+                           WHERE l.from_user_id = p.user_id AND l.to_user_id = %s
+                       ) AS liked_viewer
                 FROM profiles p
                 JOIN users u ON u.id = p.user_id
                 WHERE p.user_id = %s
@@ -47,7 +55,14 @@ def get_public_profile(viewer_id: int, user_id: int):
                          OR (b.blocker_id = p.user_id AND b.blocked_id = %s)
                   )
                 """,
-                (user_id, viewer_id, viewer_id, viewer_id),
+                (
+                    viewer_id,
+                    viewer_id,
+                    user_id,
+                    viewer_id,
+                    viewer_id,
+                    viewer_id,
+                ),
             )
             profile = cur.fetchone()
             if profile:
@@ -171,6 +186,21 @@ def get_user_tags(user_id: int):
         ORDER BY t.name
         """,
         (user_id,),
+        fetchall=True,
+    )
+
+
+def get_popular_tags(limit: int = 12):
+    """Return the most-used reusable tags for profile suggestions."""
+    return execute(
+        """
+        SELECT name, usage_count
+        FROM tags
+        WHERE usage_count > 0
+        ORDER BY usage_count DESC, name
+        LIMIT %s
+        """,
+        (limit,),
         fetchall=True,
     )
 

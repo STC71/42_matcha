@@ -1,7 +1,17 @@
+import re
 import unittest
+from pathlib import Path
 
 from app import create_app
-from app.i18n import LANGUAGES, current_direction, translate
+from app.i18n import (
+    LANGUAGES,
+    PAGE_TRANSLATIONS,
+    PROFILE_KEYS,
+    PROFILE_TRANSLATION_MAPS,
+    TRANSLATIONS,
+    current_direction,
+    translate,
+)
 
 
 class LanguagePreferenceTests(unittest.TestCase):
@@ -73,6 +83,7 @@ class LanguagePreferenceTests(unittest.TestCase):
         self.assertIn("Mensajes", html)
         self.assertIn("@sternero", html)
         self.assertIn("Cerrar sesión", html)
+        self.assertEqual(html.count('data-nav-menu name="matcha-primary-navigation"'), 4)
 
     def test_arabic_uses_right_to_left_direction(self):
         with self.app.test_request_context("/"):
@@ -81,6 +92,34 @@ class LanguagePreferenceTests(unittest.TestCase):
             session["language"] = "ar"
             self.assertEqual(current_direction(), "rtl")
             self.assertEqual(translate("Login"), "تسجيل الدخول")
+
+    def test_literal_ui_strings_are_cataloged_for_every_language(self):
+        app_path = Path(__file__).parents[1] / "app"
+        literal_messages = set()
+        for path in app_path.rglob("*"):
+            if path.suffix not in {".html", ".py", ".js"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            literal_messages.update(
+                match.group(2)
+                for match in re.finditer(r"""_\(\s*(['"])(.*?)\1\s*\)""", text, re.S)
+            )
+
+        source_messages = (
+            set(TRANSLATIONS["es"])
+            | set(PAGE_TRANSLATIONS["es"])
+            | set(PROFILE_KEYS)
+        )
+        self.assertLessEqual(literal_messages, source_messages)
+
+        for language in set(LANGUAGES) - {"en"}:
+            translated_messages = (
+                set(TRANSLATIONS.get(language, {}))
+                | set(PAGE_TRANSLATIONS.get(language, {}))
+                | set(PROFILE_TRANSLATION_MAPS.get(language, {}))
+            )
+            with self.subTest(language=language):
+                self.assertLessEqual(literal_messages, translated_messages)
 
 
 if __name__ == "__main__":

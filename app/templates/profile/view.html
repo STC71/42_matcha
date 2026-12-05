@@ -12,7 +12,7 @@
         {% for photo in profile.photos %}
           <img
             src="{{ url_for('profile.serve_photo', user_id=profile.user_id, filename=photo.filename) }}"
-            alt="{{ profile.first_name }}'s photo"
+            alt="{{ _('Profile photo') }}"
             class="h-80 w-full object-cover {% if loop.index > 2 %}hidden sm:block{% endif %}"
           >
         {% endfor %}
@@ -42,7 +42,7 @@
       </div>
 
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
-        {% if profile.gender %}<span>{{ profile.gender|replace('-', ' ')|title }}</span>{% endif %}
+        {% if profile.gender %}<span>{{ _('Non-binary') if profile.gender == 'non-binary' else _(profile.gender|title) }}</span>{% endif %}
         {% if profile.city or profile.neighborhood %}
           <span>{{ profile.neighborhood or '' }}{% if profile.neighborhood and profile.city %}, {% endif %}{{ profile.city or '' }}</span>
         {% endif %}
@@ -66,13 +66,29 @@
         </div>
       {% endif %}
 
-      <form method="POST" action="{{ url_for('browse.like', user_id=profile.user_id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit"
-                class="w-full rounded-md bg-matcha-600 px-4 py-3 font-medium text-white hover:bg-matcha-700 focus:outline-none focus:ring-2 focus:ring-matcha-500 focus:ring-offset-2">
-          {{ _('Like 😍') }}
-        </button>
-      </form>
+      {% if profile.viewer_liked and profile.liked_viewer %}
+        <p class="rounded-md bg-matcha-50 px-4 py-3 text-center font-medium text-matcha-800" role="status">
+          {{ _('You are connected.') }}
+        </p>
+      {% elif profile.liked_viewer %}
+        <p class="rounded-md bg-matcha-50 px-4 py-3 text-center font-medium text-matcha-800" role="status">
+          {{ _('This person liked you.') }}
+        </p>
+      {% elif profile.viewer_liked %}
+        <p class="rounded-md bg-gray-100 px-4 py-3 text-center font-medium text-gray-700" role="status">
+          {{ _('You liked this profile.') }}
+        </p>
+      {% endif %}
+
+      {% if not profile.viewer_liked %}
+        <form method="POST" action="{{ url_for('browse.like', user_id=profile.user_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit"
+                  class="w-full rounded-md bg-matcha-600 px-4 py-3 font-medium text-white hover:bg-matcha-700 focus:outline-none focus:ring-2 focus:ring-matcha-500 focus:ring-offset-2">
+            {{ _('Like 😍') }}
+          </button>
+        </form>
+      {% endif %}
 
       <details class="border-t border-gray-200 pt-4">
         <summary class="cursor-pointer text-sm font-medium text-gray-600">{{ _('Safety options') }}</summary>

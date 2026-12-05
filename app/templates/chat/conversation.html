@@ -3,7 +3,7 @@
 {% block content %}
 <div class="mx-auto flex h-[calc(100vh-9rem)] max-w-3xl flex-col px-4 py-6">
   <header class="flex items-center gap-3 border-b border-gray-200 bg-white p-4">
-    <a href="{{ url_for('chat.inbox') }}" class="text-gray-500 hover:text-gray-900" aria-label="Back to messages">←</a>
+    <a href="{{ url_for('chat.inbox') }}" class="text-gray-500 hover:text-gray-900" aria-label="{{ _('Back to messages') }}">←</a>
     {% if conversation.profile_photo %}
       <img src="{{ url_for('profile.serve_photo', user_id=conversation.user_id, filename=conversation.profile_photo) }}"
            alt="" class="h-12 w-12 rounded-full object-cover">

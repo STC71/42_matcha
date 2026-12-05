@@ -32,8 +32,10 @@ class PublicProfileRepositoryTests(unittest.TestCase):
         self.assertIn("u.is_verified = TRUE", select_query)
         self.assertIn("photo.is_profile = TRUE", select_query)
         self.assertIn("FROM blocks", select_query)
+        self.assertIn("AS viewer_liked", select_query)
+        self.assertIn("AS liked_viewer", select_query)
         self.assertNotIn("u.email", select_query)
-        self.assertEqual(select_params, (8, 3, 3, 3))
+        self.assertEqual(select_params, (3, 3, 8, 3, 3, 3))
         insert_query, insert_params = self.cursor.execute.call_args_list[1].args
         self.assertIn("INSERT INTO profile_views", insert_query)
         self.assertEqual(insert_params, (3, 8))
@@ -53,6 +55,21 @@ class PublicProfileRepositoryTests(unittest.TestCase):
         self.assertIn("FROM blocks", query)
         self.assertIn("photo.is_profile = TRUE", query)
         self.assertEqual(params, (3, 3, 3))
+
+    @patch(
+        "app.repositories.profile_repository.execute",
+        return_value=[{"name": "travel", "usage_count": 12}],
+    )
+    def test_popular_tags_are_ordered_by_usage_and_limited(self, execute):
+        from app.repositories.profile_repository import get_popular_tags
+
+        result = get_popular_tags()
+
+        self.assertEqual(result, [{"name": "travel", "usage_count": 12}])
+        query, params = execute.call_args.args
+        self.assertIn("usage_count DESC", query)
+        self.assertIn("LIMIT %s", query)
+        self.assertEqual(params, (12,))
 
 
 if __name__ == "__main__":

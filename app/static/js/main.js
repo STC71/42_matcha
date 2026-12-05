@@ -191,6 +191,59 @@ if (photoUploadForm && photoInput && photoDropZone && photoEditor && photoPrevie
 const notificationCount = document.getElementById('notification-count');
 const messageCount = document.getElementById('message-count');
 
+const primaryNavigation = document.querySelector('[data-primary-navigation]');
+if (primaryNavigation) {
+    const menus = Array.from(primaryNavigation.querySelectorAll('details[data-nav-menu]'));
+    menus.forEach((menu) => {
+        menu.addEventListener('toggle', () => {
+            if (menu.open) {
+                menus.forEach((otherMenu) => {
+                    if (otherMenu !== menu) otherMenu.open = false;
+                });
+            }
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!primaryNavigation.contains(event.target)) {
+            menus.forEach((menu) => {
+                menu.open = false;
+            });
+        }
+    });
+
+    primaryNavigation.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const openMenu = menus.find((menu) => menu.open);
+        if (!openMenu) return;
+        openMenu.open = false;
+        openMenu.querySelector('summary')?.focus();
+    });
+}
+
+const profileTagsInput = document.querySelector('[data-profile-tags]');
+if (profileTagsInput) {
+    document.querySelectorAll('[data-tag-suggestion]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const tag = button.dataset.tag?.trim();
+            if (!tag) return;
+
+            const tags = profileTagsInput.value
+                .split(',')
+                .map((value) => value.trim().replace(/^#/, ''))
+                .filter(Boolean);
+            if (tags.some((value) => value.toLocaleLowerCase() === tag.toLocaleLowerCase())) {
+                profileTagsInput.focus();
+                return;
+            }
+
+            tags.push(`#${tag}`);
+            profileTagsInput.value = tags.join(', ');
+            profileTagsInput.focus();
+        });
+    });
+}
+
 function showCount(element, count, label) {
     if (!element) return;
     element.textContent = count > 99 ? '99+' : String(count);

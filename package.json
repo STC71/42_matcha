@@ -1,0 +1,10 @@
+{
+  "name": "matcha-frontend-assets",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss --config ./tailwind.config.js --input ./frontend/tailwind.css --output ./app/static/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -100,7 +100,12 @@ def me():
 
     profile = get_my_profile(user_id)
     tags_str = ", ".join(t["name"] for t in profile.get("tags", []))
-    return render_template("profile/me.html", profile=profile, tags_str=tags_str)
+    return render_template(
+        "profile/me.html",
+        profile=profile,
+        tags_str=tags_str,
+        popular_tags=profile_repo.get_popular_tags(),
+    )
 
 
 @profile_bp.route("/photo/<int:user_id>/<path:filename>")
