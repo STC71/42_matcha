@@ -189,6 +189,64 @@ def get_suggestions(user_id: int, filters: dict, limit: int, offset: int):
     )
 
 
+def get_received_likes(user_id: int):
+    return execute(
+        """
+        SELECT u.id AS user_id, u.username, u.first_name, u.fame_rating,
+               u.is_online, u.last_seen,
+               DATE_PART('year', AGE(CURRENT_DATE, p.birth_date))::INTEGER AS age,
+               p.city, photo.filename AS profile_photo, l.created_at
+        FROM likes l
+        JOIN users u ON u.id = l.from_user_id
+        JOIN profiles p ON p.user_id = u.id
+        JOIN photos photo ON photo.user_id = u.id AND photo.is_profile = TRUE
+        WHERE l.to_user_id = %s
+          AND u.is_active = TRUE
+          AND u.is_verified = TRUE
+          AND p.is_complete = TRUE
+          AND NOT EXISTS (
+              SELECT 1 FROM likes own_like
+              WHERE own_like.from_user_id = %s AND own_like.to_user_id = u.id
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM blocks b
+              WHERE (b.blocker_id = %s AND b.blocked_id = u.id)
+                 OR (b.blocker_id = u.id AND b.blocked_id = %s)
+          )
+        ORDER BY l.created_at DESC
+        """,
+        (user_id, user_id, user_id, user_id),
+        fetchall=True,
+    )
+
+
+def get_sent_likes(user_id: int):
+    return execute(
+        """
+        SELECT u.id AS user_id, u.username, u.first_name, u.fame_rating,
+               u.is_online, u.last_seen,
+               DATE_PART('year', AGE(CURRENT_DATE, p.birth_date))::INTEGER AS age,
+               p.city, photo.filename AS profile_photo, l.created_at
+        FROM likes l
+        JOIN users u ON u.id = l.to_user_id
+        JOIN profiles p ON p.user_id = u.id
+        JOIN photos photo ON photo.user_id = u.id AND photo.is_profile = TRUE
+        WHERE l.from_user_id = %s
+          AND u.is_active = TRUE
+          AND u.is_verified = TRUE
+          AND p.is_complete = TRUE
+          AND NOT EXISTS (
+              SELECT 1 FROM blocks b
+              WHERE (b.blocker_id = %s AND b.blocked_id = u.id)
+                 OR (b.blocker_id = u.id AND b.blocked_id = %s)
+          )
+        ORDER BY l.created_at DESC
+        """,
+        (user_id, user_id, user_id),
+        fetchall=True,
+    )
+
+
 def send_like(from_user_id: int, to_user_id: int):
     """Guarda el like y crea el match si ya existía el like recíproco."""
     with get_db() as conn:
@@ -281,4 +339,62 @@ def send_like(from_user_id: int, to_user_id: int):
                     """,
                     (from_user_id, to_user_id, from_user_id, to_user_id),
                 )
+                cur.execute(
+                    """
+                    INSERT INTO conversations (match_id)
+                    SELECT id FROM matches
+                    WHERE user1_id = LEAST(%s, %s)
+                      AND user2_id = GREATEST(%s, %s)
+                    ON CONFLICT (match_id) DO NOTHING
+                    """,
+                    (from_user_id, to_user_id, from_user_id, to_user_id),
+                )
             return {"status": "sent", "matched": is_mutual}
+
+
+def send_unlike(from_user_id: int, to_user_id: int):
+    """Remove an outgoing like and end a mutual match if one exists."""
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            if from_user_id == to_user_id:
+                return {"status": "unavailable"}
+
+            cur.execute(
+                """
+                SELECT id FROM users
+                WHERE id IN (%s, %s)
+                ORDER BY id
+                FOR UPDATE
+                """,
+                (from_user_id, to_user_id),
+            )
+            if len(cur.fetchall()) != 2:
+                return {"status": "unavailable"}
+
+            cur.execute(
+                """
+                DELETE FROM likes
+                WHERE from_user_id = %s AND to_user_id = %s
+                RETURNING id
+                """,
+                (from_user_id, to_user_id),
+            )
+            if not cur.fetchone():
+                return {"status": "not_liked"}
+
+            cur.execute(
+                """
+                DELETE FROM likes
+                WHERE from_user_id = %s AND to_user_id = %s
+                """,
+                (to_user_id, from_user_id),
+            )
+            cur.execute(
+                """
+                DELETE FROM matches
+                WHERE user1_id = LEAST(%s, %s)
+                  AND user2_id = GREATEST(%s, %s)
+                """,
+                (from_user_id, to_user_id, from_user_id, to_user_id),
+            )
+            return {"status": "removed"}

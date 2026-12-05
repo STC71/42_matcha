@@ -53,12 +53,16 @@ def create_app(config_name=None):
     from app.routes.browse import browse_bp
     from app.routes.chat import chat_bp
     from app.routes.api import api_bp
+    from app.routes.notifications import notifications_bp
+    from app.routes.dates import dates_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(browse_bp)
     app.register_blueprint(chat_bp)
+    app.register_blueprint(notifications_bp)
+    app.register_blueprint(dates_bp)
     app.register_blueprint(api_bp, url_prefix="/api")
 
     # Eventos de SocketIO

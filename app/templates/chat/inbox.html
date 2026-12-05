@@ -1,8 +1,47 @@
 {% extends "base.html" %}
-{% block title %}chat/inbox — Matcha{% endblock %}
+{% block title %}Messages — Matcha{% endblock %}
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-12">
-  <h1 class="text-2xl font-bold">chat/inbox</h1>
-  <p class="mt-2 text-gray-600">Coming soon...</p>
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900">Messages</h1>
+  {% if conversations %}
+    <ul class="mt-6 divide-y divide-gray-200 rounded-lg bg-white shadow">
+      {% for conversation in conversations %}
+        <li>
+          <a href="{{ url_for('chat.conversation', conversation_id=conversation.conversation_id) }}"
+             class="flex items-center gap-4 p-4 hover:bg-gray-50">
+            {% if conversation.profile_photo %}
+              <img src="{{ url_for('profile.serve_photo', user_id=conversation.user_id, filename=conversation.profile_photo) }}"
+                   alt="" class="h-14 w-14 rounded-full object-cover">
+            {% else %}
+              <span class="flex h-14 w-14 items-center justify-center rounded-full bg-matcha-100 text-xl">💚</span>
+            {% endif %}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <p class="font-semibold text-gray-900">{{ conversation.first_name }}</p>
+                {% if conversation.is_online %}
+                  <span class="h-2 w-2 rounded-full bg-green-500" aria-label="Online"></span>
+                {% endif %}
+              </div>
+              <p class="truncate text-sm text-gray-600">{{ conversation.last_message or 'You matched! Say hello.' }}</p>
+            </div>
+            {% if conversation.unread_count %}
+              <span class="rounded-full bg-matcha-600 px-2 py-1 text-xs font-medium text-white">
+                {{ conversation.unread_count }}
+              </span>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center">
+      <p class="font-medium text-gray-800">No matches yet</p>
+      <p class="mt-2 text-sm text-gray-600">When you like each other, you can start a conversation here.</p>
+      <a href="{{ url_for('browse.suggestions') }}"
+         class="mt-4 inline-block rounded-md bg-matcha-600 px-4 py-2 text-sm font-medium text-white hover:bg-matcha-700">
+        Discover profiles
+      </a>
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

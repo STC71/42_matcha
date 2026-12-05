@@ -13,6 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/migrations/02-fame-rating.sql:/docker-entrypoint-initdb.d/02-fame-rating.sql:ro
     ports:
       - "5432:5432"
     healthcheck:

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Profile Visitors — Matcha{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold text-gray-900">Recent visitors</h1>
+  <p class="mt-2 text-sm text-gray-600">The latest visit from each eligible account is shown.</p>
+
+  {% if visitors %}
+    <ul class="mt-6 divide-y divide-gray-200 rounded-lg bg-white shadow">
+      {% for visitor in visitors %}
+        <li class="flex items-center gap-4 p-4">
+          <a href="{{ url_for('profile.view', user_id=visitor.user_id) }}">
+            <img src="{{ url_for('profile.serve_photo', user_id=visitor.user_id, filename=visitor.profile_photo) }}"
+                 alt="" class="h-14 w-14 rounded-full object-cover">
+          </a>
+          <div class="min-w-0 flex-1">
+            <a href="{{ url_for('profile.view', user_id=visitor.user_id) }}"
+               class="font-medium text-gray-900 hover:text-matcha-700">
+              {{ visitor.first_name }}{% if visitor.age is not none %}, {{ visitor.age }}{% endif %}
+            </a>
+            <p class="text-sm text-gray-500">
+              @{{ visitor.username }}{% if visitor.city %} · {{ visitor.city }}{% endif %}
+            </p>
+          </div>
+          <time class="shrink-0 text-xs text-gray-500" datetime="{{ visitor.viewed_at.isoformat() }}">
+            {{ visitor.viewed_at.strftime('%Y-%m-%d %H:%M') }}
+          </time>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">
+      No profile visits yet.
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

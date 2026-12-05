@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Matcha{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-bold text-gray-900">Notifications</h1>
+    {% if notifications %}
+      <form method="POST" action="{{ url_for('notifications.read_all') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="text-sm font-medium text-matcha-700 hover:underline">
+          Mark all as read
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if notifications %}
+    <ul class="mt-6 divide-y divide-gray-200 rounded-lg bg-white shadow">
+      {% for notification in notifications %}
+        <li class="flex items-start gap-3 p-4 {% if not notification.is_read %}bg-matcha-50{% endif %}">
+          <span aria-hidden="true" class="mt-0.5 text-xl">
+            {% if notification.type == 'like' %}😍
+            {% elif notification.type == 'unlike' %}💔
+            {% elif notification.type == 'view' %}👀
+            {% elif notification.type == 'message' %}💬
+            {% elif notification.type == 'match' %}💚
+            {% else %}🔔{% endif %}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-gray-900">
+              {{ notification.from_first_name or 'Matcha' }}
+              {% if notification.from_username %}<span class="font-normal text-gray-500">@{{ notification.from_username }}</span>{% endif %}
+            </p>
+            <p class="mt-1 text-sm text-gray-700">{{ notification.content }}</p>
+            <time class="mt-1 block text-xs text-gray-500" datetime="{{ notification.created_at.isoformat() }}">
+              {{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}
+            </time>
+          </div>
+          {% if notification.entity_id and notification.type in ('like', 'unlike', 'view', 'match') %}
+            <a href="{{ url_for('profile.view', user_id=notification.entity_id) }}"
+               class="shrink-0 text-sm font-medium text-matcha-700 hover:underline">
+              View
+            </a>
+          {% elif notification.type == 'system' %}
+            <a href="{{ url_for('dates.index') }}#date-{{ notification.entity_id }}"
+               class="shrink-0 text-sm font-medium text-matcha-700 hover:underline">
+              View dates
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-6 rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600">
+      You do not have any notifications yet.
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

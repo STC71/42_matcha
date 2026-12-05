@@ -2,6 +2,7 @@
 Lógica de negocio de sugerencias y matching.
 """
 from app.repositories import suggestions_repository as suggestions_repo
+from app.services.notification_service import notify_user
 
 
 PAGE_SIZE = 24
@@ -102,6 +103,13 @@ def get_suggestions(user_id: int, query) -> dict:
     }
 
 
+def get_like_lists(user_id: int) -> dict:
+    return {
+        "received_likes": suggestions_repo.get_received_likes(user_id),
+        "sent_likes": suggestions_repo.get_sent_likes(user_id),
+    }
+
+
 def like_user(from_user_id: int, to_user_id: int) -> bool:
     """Envía un like y devuelve True cuando se forma un match."""
     result = suggestions_repo.send_like(from_user_id, to_user_id)
@@ -111,4 +119,18 @@ def like_user(from_user_id: int, to_user_id: int) -> bool:
         raise MatchingError("This profile is no longer available to like.")
     if result["status"] == "already_liked":
         raise MatchingError("You have already liked this profile.")
+    if result["matched"]:
+        notify_user(from_user_id, "match", to_user_id, to_user_id)
+        notify_user(to_user_id, "match", from_user_id, from_user_id)
+    else:
+        notify_user(to_user_id, "like", from_user_id, from_user_id)
     return result["matched"]
+
+
+def unlike_user(from_user_id: int, to_user_id: int):
+    result = suggestions_repo.send_unlike(from_user_id, to_user_id)
+    if result["status"] == "unavailable":
+        raise MatchingError("This profile is no longer available.")
+    if result["status"] == "not_liked":
+        raise MatchingError("You have not liked this profile.")
+    notify_user(to_user_id, "unlike", from_user_id, from_user_id)

@@ -18,6 +18,7 @@ from app.services.social_service import (
     report_user,
     unblock_user,
 )
+from app.services.notification_service import notify_user
 from app.repositories import profile_repository as profile_repo
 from app.utils.files import save_image, MAX_PHOTOS_PER_USER
 
@@ -123,6 +124,7 @@ def view(user_id):
         flash("This profile is not available.", "error")
         return redirect(url_for("browse.suggestions"))
 
+    notify_user(user_id, "view", session["user_id"], session["user_id"])
     profile["tags"] = profile_repo.get_user_tags(user_id)
     profile["photos"] = profile_repo.get_photos(user_id)
     return render_template("profile/view.html", profile=profile)
@@ -134,6 +136,15 @@ def blocked():
     return render_template(
         "profile/blocked.html",
         blocked_users=get_blocked_users(session["user_id"]),
+    )
+
+
+@profile_bp.route("/visits")
+@login_required
+def visits():
+    return render_template(
+        "profile/visits.html",
+        visitors=profile_repo.get_recent_visitors(session["user_id"]),
     )
 
 

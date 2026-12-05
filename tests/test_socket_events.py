@@ -1,0 +1,51 @@
+import unittest
+from unittest.mock import patch
+
+from app import create_app
+from app.extensions import socketio
+from app import socket_events
+
+
+class SocketEventTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = create_app("testing")
+
+    def test_anonymous_socket_connections_are_rejected(self):
+        flask_client = self.app.test_client()
+
+        client = socketio.test_client(self.app, flask_test_client=flask_client)
+
+        self.assertFalse(client.is_connected())
+
+    def test_notifications_are_delivered_only_to_the_recipient_room(self):
+        first_http = self.app.test_client()
+        second_http = self.app.test_client()
+        with first_http.session_transaction() as session:
+            session["user_id"] = 7
+        with second_http.session_transaction() as session:
+            session["user_id"] = 9
+
+        with (
+            patch.object(socket_events.user_repo, "update_last_seen"),
+            patch.object(socket_events.user_repo, "set_offline"),
+        ):
+            first = socketio.test_client(self.app, flask_test_client=first_http)
+            second = socketio.test_client(self.app, flask_test_client=second_http)
+            with patch("app.socket_events.can_join_conversation", return_value=False):
+                first.emit("join_conversation", {"conversation_id": 44})
+            socketio.emit("notification", {"id": 13}, to="user:7")
+
+            first_events = first.get_received()
+            second_events = second.get_received()
+            first.disconnect()
+            second.disconnect()
+
+        self.assertIn("notification", [event["name"] for event in first_events])
+        errors = [event for event in first_events if event["name"] == "chat_error"]
+        self.assertEqual(len(errors), 1)
+        self.assertNotIn("notification", [event["name"] for event in second_events])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -28,7 +28,9 @@ class SeedRecordsTests(unittest.TestCase):
         self.assertEqual(len({record["username"] for record in records}), PROFILE_COUNT)
         self.assertEqual(len({record["email"] for record in records}), PROFILE_COUNT)
         self.assertTrue(all(record["biography"] for record in records))
-        self.assertTrue(all(len(record["tags"]) == 5 for record in records))
+        tag_counts = {len(record["tags"]) for record in records}
+        self.assertTrue(all(2 <= count <= 10 for count in tag_counts))
+        self.assertGreater(len(tag_counts), 1)
         self.assertTrue(all(record["latitude"] is not None for record in records))
         self.assertTrue(all(record["longitude"] is not None for record in records))
         self.assertTrue(all(

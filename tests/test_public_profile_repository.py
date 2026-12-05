@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from app.repositories.profile_repository import get_public_profile
+from app.repositories.profile_repository import get_recent_visitors
 
 
 class PublicProfileRepositoryTests(unittest.TestCase):
@@ -42,6 +43,16 @@ class PublicProfileRepositoryTests(unittest.TestCase):
 
         self.assertIsNone(get_public_profile(3, 8))
         self.cursor.execute.assert_called_once()
+
+    @patch("app.repositories.profile_repository.execute", return_value=[])
+    def test_recent_visitors_are_deduplicated_and_respect_blocks(self, execute):
+        get_recent_visitors(3)
+
+        query, params = execute.call_args.args
+        self.assertIn("DISTINCT ON (pv.viewer_id)", query)
+        self.assertIn("FROM blocks", query)
+        self.assertIn("photo.is_profile = TRUE", query)
+        self.assertEqual(params, (3, 3, 3))
 
 
 if __name__ == "__main__":

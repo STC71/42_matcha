@@ -1,20 +1,31 @@
 """Persistence for user blocks and profile reports."""
-from app.utils.db import execute
+from app.utils.db import execute, get_db
 
 
 def block_user(blocker_id: int, blocked_id: int) -> bool:
-    row = execute(
-        """
-        INSERT INTO blocks (blocker_id, blocked_id)
-        SELECT %s, %s
-        WHERE EXISTS (SELECT 1 FROM users WHERE id = %s)
-        ON CONFLICT (blocker_id, blocked_id) DO NOTHING
-        RETURNING id
-        """,
-        (blocker_id, blocked_id, blocked_id),
-        fetchone=True,
-    )
-    return bool(row)
+    with get_db() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id FROM users
+                WHERE id IN (%s, %s)
+                ORDER BY id
+                FOR UPDATE
+                """,
+                (blocker_id, blocked_id),
+            )
+            if len(cur.fetchall()) != 2:
+                return False
+            cur.execute(
+                """
+                INSERT INTO blocks (blocker_id, blocked_id)
+                VALUES (%s, %s)
+                ON CONFLICT (blocker_id, blocked_id) DO NOTHING
+                RETURNING id
+                """,
+                (blocker_id, blocked_id),
+            )
+            return bool(cur.fetchone())
 
 
 def unblock_user(blocker_id: int, blocked_id: int) -> bool:

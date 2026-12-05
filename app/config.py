@@ -23,6 +23,7 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me-in-production")
     APP_NAME = os.getenv("APP_NAME", "Matcha")
     APP_URL = os.getenv("APP_URL", "http://localhost:5000")
+    APP_TIMEZONE = os.getenv("APP_TIMEZONE", "Europe/Madrid")
 
     # ----------------------------------------------------------
     # Base de datos
@@ -81,6 +82,7 @@ class ProductionConfig(Config):
 class TestingConfig(Config):
     DEBUG = True
     TESTING = True
+    SOCKETIO_MESSAGE_QUEUE = None
 
 
 config_by_name = {

@@ -57,6 +57,9 @@ Interés recíproco → match → chat
 - Bloqueo y gestión de visibilidad.
 - Base de datos con un mínimo de 500 perfiles.
 - Programación de una consulta/cita y consulta de la lista de próximas citas.
+- Galería personal de hasta cinco fotos con carga por arrastre, rotación y filtros básicos.
+
+Las citas se proponen desde una conversación entre matches. La otra persona puede aceptar o rechazar; cualquiera de las dos puede cancelar una propuesta o cita aceptada. Las horas se interpretan en `APP_TIMEZONE` (por defecto `Europe/Madrid`) y el servidor rechaza fechas pasadas y horas locales inexistentes por cambios de reloj.
 
 ### Comportamiento social y de descubrimiento
 
@@ -68,8 +71,13 @@ Interés recíproco → match → chat
 - Ordenación y filtros por edad, ubicación, fame rating y etiquetas.
 - Geolocalización GPS hasta el barrio con consentimiento explícito; alternativa manual de ciudad/barrio y posibilidad de modificarla.
 - Fame rating público, consistente y relevante, con fórmula documentada.
-- Visitas registradas en el historial.
+- Visitas registradas en el historial privado de visitantes (`/profile/visits`); se ocultan cuentas bloqueadas o no elegibles.
 - Estado online o última conexión visible, sin revelar email ni contraseña.
+
+El fame rating va de 0 a 100 y se recalcula en PostgreSQL al cambiar el perfil o las interacciones:
+20 puntos por perfil completo; hasta 10 por fotos (2 por foto), hasta 10 por intereses,
+hasta 30 por likes recibidos (3 por like), hasta 20 por visitantes únicos y hasta 10 por matches
+(2 por match). Cada componente tiene un tope para que el score no crezca sin límite.
 
 ### Notificaciones, conexión y moderación
 
@@ -181,6 +189,14 @@ docker compose exec app python scripts/seed.py
 ```
 
 El seed es idempotente y crea 500 perfiles sintéticos completos, con intereses, ubicación y avatares locales. Los secretos y datos de desarrollo deben permanecer fuera del control de versiones.
+
+En una instalación nueva, Compose aplica también `database/migrations/02-fame-rating.sql`.
+Para una base ya inicializada, aplicar la migración explícitamente:
+
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < database/migrations/02-fame-rating.sql
+```
 
 ## ✅ Definition of Done
 

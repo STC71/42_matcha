@@ -61,6 +61,39 @@ def get_public_profile(viewer_id: int, user_id: int):
             return profile
 
 
+def get_recent_visitors(user_id: int):
+    return execute(
+        """
+        SELECT recent.user_id, recent.username, recent.first_name,
+               recent.city, recent.age, recent.profile_photo, recent.viewed_at
+        FROM (
+            SELECT DISTINCT ON (pv.viewer_id)
+                   u.id AS user_id, u.username, u.first_name, p.city,
+                   DATE_PART('year', AGE(CURRENT_DATE, p.birth_date))::INTEGER AS age,
+                   photo.filename AS profile_photo, pv.viewed_at
+            FROM profile_views pv
+            JOIN users u ON u.id = pv.viewer_id
+            JOIN profiles p ON p.user_id = u.id
+            JOIN photos photo
+              ON photo.user_id = u.id AND photo.is_profile = TRUE
+            WHERE pv.viewed_id = %s
+              AND p.is_complete = TRUE
+              AND u.is_active = TRUE
+              AND u.is_verified = TRUE
+              AND NOT EXISTS (
+                  SELECT 1 FROM blocks b
+                  WHERE (b.blocker_id = %s AND b.blocked_id = u.id)
+                     OR (b.blocker_id = u.id AND b.blocked_id = %s)
+              )
+            ORDER BY pv.viewer_id, pv.viewed_at DESC, pv.id DESC
+        ) recent
+        ORDER BY recent.viewed_at DESC
+        """,
+        (user_id, user_id, user_id),
+        fetchall=True,
+    )
+
+
 def update_profile(user_id: int, data: dict):
     """Actualiza los campos del perfil."""
     execute(

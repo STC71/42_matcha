@@ -58,7 +58,7 @@ def build_seed_records() -> list[dict]:
     for offset in range(PROFILE_COUNT):
         number = offset + 1
         city, neighborhood, city_lat, city_lng = CITIES[offset % len(CITIES)]
-        interests = rng.sample(TAGS, 5)
+        interests = rng.sample(TAGS, rng.randint(2, 10))
         age = rng.randint(19, 70)
         birth_date = REFERENCE_DATE - timedelta(
             days=age * 365 + rng.randint(0, 364)
@@ -155,6 +155,10 @@ def seed_profiles() -> int:
                         "or email conflicts."
                     )
 
+                cur.execute(
+                    "DELETE FROM user_tags WHERE user_id = ANY(%s)",
+                    ([user_ids[username] for username in usernames],),
+                )
                 profile_rows = []
                 tag_rows = []
                 for record in records:

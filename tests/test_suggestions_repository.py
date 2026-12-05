@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from app.repositories.suggestions_repository import get_suggestions
 
@@ -49,6 +49,48 @@ class SuggestionQueryTests(unittest.TestCase):
             query,
         )
         self.assertNotIn("DROP TABLE", query)
+
+    @patch("app.repositories.suggestions_repository.execute", return_value=[])
+    def test_received_likes_exclude_mutual_likes_and_blocked_users(self, execute):
+        from app.repositories.suggestions_repository import get_received_likes
+
+        get_received_likes(12)
+
+        query = execute.call_args.args[0]
+        self.assertIn("p.is_complete = TRUE", query)
+        self.assertIn("photo.is_profile = TRUE", query)
+        self.assertIn("own_like.from_user_id = %s", query)
+        self.assertIn("FROM blocks", query)
+
+
+class UnlikeRepositoryTests(unittest.TestCase):
+    def setUp(self):
+        self.cursor = MagicMock()
+        self.connection = MagicMock()
+        self.connection.cursor.return_value.__enter__.return_value = self.cursor
+        self.db_context = MagicMock()
+        self.db_context.__enter__.return_value = self.connection
+        self.db_context.__exit__.return_value = False
+        self.db = patch(
+            "app.repositories.suggestions_repository.get_db",
+            return_value=self.db_context,
+        )
+        self.db.start()
+        self.addCleanup(self.db.stop)
+
+    def test_unlike_removes_both_directions_and_the_match(self):
+        from app.repositories.suggestions_repository import send_unlike
+
+        self.cursor.fetchall.return_value = [{"id": 2}, {"id": 9}]
+        self.cursor.fetchone.return_value = {"id": 17}
+
+        self.assertEqual(send_unlike(2, 9), {"status": "removed"})
+
+        statements = [call.args[0] for call in self.cursor.execute.call_args_list]
+        self.assertEqual(len(statements), 4)
+        self.assertIn("DELETE FROM likes", statements[1])
+        self.assertIn("DELETE FROM likes", statements[2])
+        self.assertIn("DELETE FROM matches", statements[3])
 
 
 if __name__ == "__main__":

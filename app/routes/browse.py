@@ -4,7 +4,9 @@ from flask import (
 from app.utils.decorators import login_required
 from app.services.matching_service import (
     get_suggestions,
+    get_like_lists,
     like_user,
+    unlike_user,
     MatchingError,
     SearchValidationError,
 )
@@ -72,6 +74,30 @@ def like(user_id):
         else:
             flash("Like sent!", "success")
     return redirect(url_for("browse.suggestions"))
+
+
+@browse_bp.route("/unlike/<int:user_id>", methods=["POST"])
+@login_required
+def unlike(user_id):
+    if user_id == session["user_id"]:
+        abort(400)
+
+    try:
+        unlike_user(session["user_id"], user_id)
+    except MatchingError as error:
+        flash(error.message, "error")
+    else:
+        flash("Like removed.", "success")
+    return redirect(url_for("browse.likes"))
+
+
+@browse_bp.route("/likes")
+@login_required
+def likes():
+    return render_template(
+        "browse/likes.html",
+        **get_like_lists(session["user_id"]),
+    )
 
 @browse_bp.route("/search")
 @login_required

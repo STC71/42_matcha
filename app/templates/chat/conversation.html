@@ -1,8 +1,174 @@
 {% extends "base.html" %}
-{% block title %}chat/conversation — Matcha{% endblock %}
+{% block title %}Chat with {{ conversation.first_name }} — Matcha{% endblock %}
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 py-12">
-  <h1 class="text-2xl font-bold">chat/conversation</h1>
-  <p class="mt-2 text-gray-600">Coming soon...</p>
+<div class="mx-auto flex h-[calc(100vh-9rem)] max-w-3xl flex-col px-4 py-6">
+  <header class="flex items-center gap-3 border-b border-gray-200 bg-white p-4">
+    <a href="{{ url_for('chat.inbox') }}" class="text-gray-500 hover:text-gray-900" aria-label="Back to messages">←</a>
+    {% if conversation.profile_photo %}
+      <img src="{{ url_for('profile.serve_photo', user_id=conversation.user_id, filename=conversation.profile_photo) }}"
+           alt="" class="h-12 w-12 rounded-full object-cover">
+    {% else %}
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-matcha-100 text-xl">💚</span>
+    {% endif %}
+    <div>
+      <h1 class="font-semibold text-gray-900">{{ conversation.first_name }}</h1>
+      <p class="text-sm text-gray-500">
+        {% if conversation.is_online %}Online{% elif conversation.last_seen %}
+          Last seen {{ conversation.last_seen.strftime('%Y-%m-%d %H:%M') }}
+        {% else %}Offline{% endif %}
+      </p>
+    </div>
+    <a href="{{ url_for('dates.propose', match_id=conversation.match_id) }}"
+       class="ml-auto rounded-md border border-matcha-600 px-3 py-2 text-sm font-medium text-matcha-700 hover:bg-matcha-50">
+      Propose a date
+    </a>
+  </header>
+
+  <div id="chat-messages"
+       data-conversation-id="{{ conversation.conversation_id }}"
+       data-current-user-id="{{ current_user.id }}"
+       class="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4"
+       aria-live="polite">
+    {% for message in messages %}
+      <div class="flex {% if message.sender_id == current_user.id %}justify-end{% else %}justify-start{% endif %}"
+           data-message-id="{{ message.id }}">
+        <div class="max-w-[85%] rounded-2xl px-4 py-2
+                    {% if message.sender_id == current_user.id %}bg-matcha-600 text-white{% else %}bg-white text-gray-900 shadow-sm{% endif %}">
+          <p class="whitespace-pre-wrap break-words">{{ message.content }}</p>
+          <time class="mt-1 block text-right text-xs opacity-70" datetime="{{ message.created_at.isoformat() }}">
+            {{ message.created_at.strftime('%H:%M') }}
+          </time>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <p id="chat-status" class="min-h-6 bg-white px-4 text-sm text-red-700" role="status" aria-live="polite"></p>
+  <form id="chat-form" method="POST"
+        action="{{ url_for('chat.post_message', conversation_id=conversation.conversation_id) }}"
+        class="flex gap-2 border-t border-gray-200 bg-white p-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="chat-content">Message</label>
+    <textarea id="chat-content" name="content" rows="2" maxlength="2000" required
+              class="min-w-0 flex-1 resize-none rounded-md border border-gray-300 px-3 py-2"
+              placeholder="Write a message..."></textarea>
+    <button type="submit"
+            class="self-end rounded-md bg-matcha-600 px-4 py-2 font-medium text-white hover:bg-matcha-700">
+      Send
+    </button>
+  </form>
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const messages = document.getElementById('chat-messages');
+  const form = document.getElementById('chat-form');
+  const content = document.getElementById('chat-content');
+  const status = document.getElementById('chat-status');
+  if (!messages || !form || !content || !status || !window.io) return;
+
+  const conversationId = Number(messages.dataset.conversationId);
+  const currentUserId = Number(messages.dataset.currentUserId);
+  const seenMessages = new Set(
+    Array.from(messages.querySelectorAll('[data-message-id]'))
+      .map((node) => node.dataset.messageId)
+  );
+  const socket = window.matchaSocket || window.io();
+
+  function appendMessage(message) {
+    if (seenMessages.has(String(message.id))) return;
+    seenMessages.add(String(message.id));
+
+    const row = document.createElement('div');
+    row.className = `flex ${message.sender_id === currentUserId ? 'justify-end' : 'justify-start'}`;
+    row.dataset.messageId = message.id;
+    const bubble = document.createElement('div');
+    bubble.className = `max-w-[85%] rounded-2xl px-4 py-2 ${
+      message.sender_id === currentUserId ? 'bg-matcha-600 text-white' : 'bg-white text-gray-900 shadow-sm'
+    }`;
+    const text = document.createElement('p');
+    text.className = 'whitespace-pre-wrap break-words';
+    text.textContent = message.content;
+    const time = document.createElement('time');
+    time.className = 'mt-1 block text-right text-xs opacity-70';
+    time.dateTime = message.created_at;
+    time.textContent = new Date(message.created_at).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    bubble.append(text, time);
+    row.append(bubble);
+    messages.append(row);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  socket.emit('join_conversation', { conversation_id: conversationId });
+  socket.on('chat_message', (message) => {
+    if (message.conversation_id !== conversationId) return;
+    appendMessage(message);
+    if (message.sender_id !== currentUserId) {
+      fetch(`/chat/${conversationId}/read`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-CSRFToken': form.elements.csrf_token.value }
+      })
+        .then((response) => {
+          if (!response.ok) throw new Error('Could not mark messages as read.');
+          return fetch('/api/messages/unread-count', { credentials: 'same-origin' });
+        })
+        .then((response) => {
+          if (!response.ok) throw new Error('Could not refresh unread messages.');
+          return response.json();
+        })
+        .then(({ count }) => {
+          const badge = document.getElementById('message-count');
+          if (!badge) return;
+          badge.textContent = count > 99 ? '99+' : String(count);
+          badge.classList.toggle('hidden', count < 1);
+        })
+        .catch((error) => {
+          status.textContent = error.message || 'Could not update unread messages.';
+        });
+    }
+  });
+  socket.on('chat_error', ({ message }) => {
+    status.textContent = message;
+  });
+  messages.scrollTop = messages.scrollHeight;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.textContent = '';
+    const text = content.value.trim();
+    if (!text) {
+      status.textContent = 'Message cannot be empty.';
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': form.elements.csrf_token.value
+        },
+        body: JSON.stringify({ content: text })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not send message.');
+      appendMessage(result.message);
+      content.value = '';
+    } catch (error) {
+      status.textContent = error.message || 'Could not send message.';
+    } finally {
+      button.disabled = false;
+      content.focus();
+    }
+  });
+})();
+</script>
 {% endblock %}
